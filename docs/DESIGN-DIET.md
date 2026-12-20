@@ -1,0 +1,330 @@
+---
+type: hld
+project: FridgeSaver
+feature: diet-plan-calorie-vision
+status: approved
+date: 2026-12-20
+tags: [design, hld]
+---
+# HLD: Diet planning, diet recipes and camera calorie counter
+
+> **Planned work, not yet built.** This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
+>
+> FridgeSaver gives general nutrition estimates, not medical advice. The safety rules in this design are part of the feature, not an add-on.
+
+## Contents
+
+- [Goal and scope](#goal-and-scope)
+- [Current state (explored)](#current-state-explored)
+- [Components](#components)
+- [Structure and data flow](#structure-and-data-flow)
+- [Diet targets](#diet-targets)
+- [Diet recipes](#diet-recipes)
+- [Camera calorie counter](#camera-calorie-counter)
+- [Accounts and permission preferences](#accounts-and-permission-preferences)
+- [Key interactions](#key-interactions)
+- [Interfaces and data](#interfaces-and-data)
+- [Safety, privacy and licensing](#safety-privacy-and-licensing)
+- [File-level change plan](#file-level-change-plan)
+- [Delivery phases](#delivery-phases)
+- [Risks and open questions](#risks-and-open-questions)
+- [Related](#related)
+- [Changelog](#changelog)
+
+## Goal and scope
+
+**Goals**
+1. **Diet planning for fat loss with muscle gain** (body recomposition): from a short profile, calculate daily calorie and macro targets (protein, fat, carbs) and track progress against them.
+2. **Diet recipes:** estimate calories and macros for TheMealDB recipes and rank them by how well they fit the user's targets, while still favouring recipes that use expiring fridge items.
+3. **Camera calorie counter:** with the user's permission, estimate a meal's calories from the phone camera using on-device computer vision (OpenCV.js plus a small food classifier). A barcode scanner covers packaged food, where it is far more accurate.
+4. **Accounts:** a user can create an account and sign in to save their diet plan, food diary, weigh-ins and **permission preferences** (camera, health data, online barcode lookup), and track progress over time. See [Accounts and permission preferences](#accounts-and-permission-preferences).
+
+**Non-goals**
+- Medical or clinical nutrition advice, meal plans for health conditions, or anything for under-18s.
+- Training or workout plans. The app reminds users that muscle gain needs resistance training, but doesn't program it.
+- Sending meal photos to a server or cloud AI service.
+- Exact calorie counts from a photo. Single-image estimates are approximations, and the design treats them that way.
+
+**Constraints**
+- **Stays a static site:** everything runs in the browser, like today. No API keys can ship in the bundle, so any keyed data source is used only at build time.
+- **Free and open data only:** USDA FoodData Central (public domain, CC0), Open Food Facts (ODbL) and TheMealDB's free test key.
+- **Phone-friendly:** computer-vision code and the model are downloaded only when the camera screen opens, and the work runs off the main thread.
+
+## Current state (explored)
+
+| Area | Today | What the upgrade needs |
+|---|---|---|
+| Recipes | TheMealDB search and details, with no nutrition data | A nutrition source and a way to turn "2 cloves" or "200g" into grams |
+| State | `FridgeContext` → `localStorage` (`fs-fridge`, `fs-log`) | New profile, targets, food diary and weigh-ins, kept on the device |
+| Cooking log | "I cooked this" logs rescued items | Can also log servings to the food diary |
+| Logic | Pure, unit-tested modules in `src/lib/` | Same pattern for targets, measures, nutrition and ranking |
+| Hosting | Static GitHub Pages build | Works as-is; the PWA phase in [DESIGN.md](DESIGN.md) would cache the large camera assets |
+| Dependencies | React, React-Bootstrap, Router, Recharts, date-fns, react-hot-toast | Adds OpenCV.js, ONNX Runtime Web and a barcode decoder, loaded only on the camera screen |
+
+## Components
+
+| Component | Responsibility | Owns (data/state) |
+|---|---|---|
+| Profile and targets engine | Calculate BMR, daily energy use, calorie and macro targets; apply safety limits | Profile, targets |
+| Food diary | Log foods and meals from recipes, barcodes, photos or manual entry; daily totals | Diary entries, weigh-ins |
+| Nutrition database (static) | Calories and macros per 100 g, plus gram weights for household measures, for about 600 ingredient names | Bundled JSON from USDA FoodData Central |
+| Measure parser | Turn TheMealDB measures ("1 tbsp", "2 cloves", "200g") into grams | Unit and default-weight tables |
+| Recipe nutrition estimator | Estimate per-serving calories and macros for a recipe, with a confidence score | Precomputed recipe nutrition JSON |
+| Diet recipe ranker | Score recipes by fit to the meal's calorie budget, protein per calorie and fridge/expiry match | Nothing (pure function) |
+| Camera module (lazy-loaded) | Camera permission, capture, barcode scan, photo pipeline in a Web Worker | Frames in memory only |
+| Vision worker | OpenCV.js scale, segmentation and area; ONNX food classifier | Loaded model and OpenCV runtime |
+
+## Structure and data flow
+
+The diet features run in the browser like the rest of the app. The heavy camera code sits behind a lazy-loaded module and a Web Worker, so it only costs download time and memory for people who open the camera screen.
+
+```mermaid
+flowchart LR
+  U([User]) --> UI[Plan, Diary, Diet Recipes, Snap screens]
+  UI <-->|profile, targets, entries| ST[(Device storage)]
+  UI -->|targets + fridge| RK[Diet recipe ranker]
+  RK -->|recipe macros| NUT[(Nutrition + recipe macro JSON)]
+  RK -->|recipe text| MDB[TheMealDB API]
+  UI -->|frames, after permission| CAM[Camera module]
+  CAM -->|photo| VW[Vision worker: OpenCV.js + ONNX model]
+  CAM -->|barcode| OFF[Open Food Facts API]
+```
+
+The nutrition data is prepared at build time, so no API key or rate limit affects users:
+
+```mermaid
+flowchart LR
+  FDC[USDA FoodData Central bulk download] -->|nutrients + gram weights| B[Build script]
+  MI[TheMealDB ingredient list + recipes] -->|names, measures| B
+  B -->|about 600 ingredients| NJ[(nutrition.json)]
+  B -->|IDs + per-serving macros only| RJ[(recipe-macros.json)]
+  NJ --> APP[App bundle]
+  RJ --> APP
+```
+
+## Diet targets
+
+The targets engine is a pure module with unit tests, following the existing `src/lib/` pattern. All numbers below are app defaults the user can see and adjust within safe limits.
+
+| Step | Method | Default |
+|---|---|---|
+| Resting energy (BMR) | Mifflin-St Jeor equation from sex, age, height, weight | — |
+| Daily energy use (TDEE) | BMR × activity factor | 1.2 (sedentary) to 1.725 (very active) |
+| Calorie target | TDEE minus a moderate deficit | 15% below TDEE (range 10–20%) |
+| Protein | Grams per kg of body weight; needs resistance training to support muscle gain | 1.8 g/kg (range 1.6–2.2 g/kg) |
+| Fat | Share of calories, with a minimum | 25% of calories, at least 0.6 g/kg |
+| Carbs | Whatever calories remain | — |
+| Per meal | Daily target split across the user's meals | 3 meals + optional snack |
+
+**Safety limits** (applied by the engine, not just shown in the UI):
+- The calorie target never goes below the estimated BMR.
+- Planned weight loss is capped at 1% of body weight per week; the default aims for about 0.5%.
+- Profile setup requires age 18+ and screens out pregnancy, breastfeeding and a history of eating disorders, pointing those users to a professional instead.
+
+**Adaptive targets (later phase):** after two or more weeks of weigh-ins and diary entries, the app compares the real weight trend with the expected one and suggests (never silently applies) a small calorie adjustment.
+
+## Diet recipes
+
+TheMealDB has no nutrition data, so FridgeSaver estimates it:
+
+1. **Parse each measure into grams.** Units (g, kg, ml, tbsp, tsp, cup, oz, lb) convert directly. Count units ("2 cloves", "1 large onion") use gram weights from USDA's household portion data. Vague amounts ("to taste", "pinch") count as zero and lower the confidence score.
+2. **Look up nutrients per 100 g** for each ingredient in the bundled table.
+3. **Sum the recipe and divide by servings.** TheMealDB doesn't list servings, so the estimate assumes 4 by default, and the user can change it in the recipe modal.
+4. **Confidence score:** the share of the recipe's weight that was matched and parsed. Low-confidence recipes are marked "rough estimate".
+
+To avoid one API call per recipe on the user's device, a build script precomputes per-serving macros for TheMealDB's whole recipe set (about 300 recipes). The app stores only recipe IDs and the computed numbers, and still fetches the recipe text live.
+
+**Ranking** combines three things:
+- **Calorie fit:** how close a serving is to the meal's calorie budget.
+- **Protein density:** grams of protein per 100 kcal (higher is better for recomposition).
+- **Fridge score:** today's expiry-weighted match score, so "use it up" still counts.
+
+Filters: high protein (for example, at least 30 g per serving), under the meal's calorie budget, and "uses my fridge".
+
+## Camera calorie counter
+
+### Two ways in
+
+| Path | How | Accuracy |
+|---|---|---|
+| **Barcode** (packaged food) | Built-in `BarcodeDetector` where the browser has it, otherwise a WebAssembly decoder (ZXing). Looks up the product on Open Food Facts. | Good: uses the label's nutrition data |
+| **Photo** (plated meal) | On-device OpenCV.js pipeline plus a small food classifier. The user confirms each item and its amount. | Rough: shown as a range |
+
+### Photo pipeline
+
+All steps run in a Web Worker. Frames stay in memory and are discarded after the estimate.
+
+```mermaid
+flowchart LR
+  F[Still frame] -->|resize, normalise light| P[Preprocess]
+  P -->|plate ellipse or reference card| S[Scale: pixels per cm]
+  P -->|GrabCut + colour clustering| G[Food regions]
+  G -->|crops| C[Classifier: top-3 labels]
+  S -->|cm²| A[Area per region]
+  C --> E[Grams = area × depth × density]
+  A --> E
+  E -->|editable estimate + range| R[User confirms]
+```
+
+| Stage | Technique (OpenCV.js unless noted) | Why |
+|---|---|---|
+| Preprocess | Resize to about 640 px, grey-world white balance, light blur | Consistent colour and fast processing |
+| Scale | Canny edges + `findContours` + `fitEllipse` to find the plate (user sets plate diameter, default 26 cm). Fallback: a bank-card-sized reference card (85.6 × 54 mm) next to the plate. The ellipse's shape also corrects for camera tilt. | A photo has no size information without a known object |
+| Segmentation | GrabCut seeded inside the plate, then k-means colour clustering in Lab colour space and watershed to split touching foods. The user can tap to merge or split regions. | Separates each food so it can be named and measured |
+| Classification | Small CNN (MobileNetV3 or EfficientNet-Lite class) in ONNX Runtime Web, WebGPU when available, otherwise WebAssembly | Classic OpenCV can find regions but can't reliably say what food they are |
+| Portion | Region area (cm²) × typical depth for that food (cm) × density (g/cm³), from a small table | One photo can't measure volume, so this uses typical values |
+| Calories | Grams × nutrients per 100 g from the bundled table | Same data as the recipe estimates |
+
+**Honesty in the UI:** the result is shown as a range (for example "420–560 kcal"), each item is editable, and nothing is logged until the user confirms it. Research shows that portion size from a single image is fundamentally ambiguous, so the app never presents a photo estimate as exact.
+
+**Model:** the first camera release can ship without a classifier: the user picks the food from a searchable list, and OpenCV still does scale, regions and grams. The classifier comes in a later phase, once a dataset with a suitable licence is chosen (see Risks).
+
+## Accounts and permission preferences
+
+Added after approval (2026-12-20): users create an account to save their plan and track progress, and the account also stores their permission preferences.
+
+**First release: accounts on this device.** The app is still a static site, so the first account system runs entirely in the browser:
+
+| Part | How |
+|---|---|
+| Create account | Display name, email (used only as the sign-in name) and a password of at least 8 characters |
+| Password check | PBKDF2-SHA-256 with a random salt (Web Crypto API); only the salt and a verifier are stored, never the password |
+| Data protection | Each account's data (profile, plan, diary, weigh-ins, permission preferences) is encrypted with AES-GCM using a key derived from the password, so another person using the same browser can't read it |
+| Session | The key stays in memory for the open tab; signing out or closing the tab locks the data again |
+| Forgotten password | Can't be recovered (the data is encrypted with it); the user can delete the account and start again |
+
+**Permission preferences saved with the account**
+
+| Preference | Default | Effect |
+|---|---|---|
+| Health data | Off until accepted at setup | Required to save a diet plan, diary or weigh-ins |
+| Camera | "Ask each time" | "Ask each time", "Allowed" (open the camera straight away; the browser may still ask) or "Never" (hide the camera and offer photo upload or manual entry) |
+| Online barcode lookup | Off | When on, scanned barcodes are sent to Open Food Facts to look up the product; when off, the user types nutrition in by hand |
+
+The browser's own camera permission always has the final say: the saved preference only decides whether FridgeSaver asks.
+
+**Later: cloud accounts.** The account code talks to storage through one small interface (`create`, `signIn`, `load`, `save`, `delete`), so the cloud backend from [DESIGN.md](DESIGN.md) (Azure Static Web Apps sign-in + Functions + Azure SQL) can replace the device store without changing the screens. Cross-device sync needs that backend and the user's Azure set-up.
+
+## Key interactions
+
+Happy path: snap a meal, confirm and log it. Failure paths: camera permission denied, and the plate can't be found for scale.
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant S as Snap screen
+  participant W as Vision worker
+  participant D as Food diary
+  U->>S: tap "Snap a meal"
+  S->>U: browser asks for camera permission
+  alt permission granted
+    U->>S: capture photo
+    S->>W: still frame + plate diameter
+    alt plate or reference card found
+      W-->>S: regions with labels, grams and kcal ranges
+      S->>U: editable estimate
+      U->>S: confirm or edit items
+      S->>D: save entry (source: photo)
+    else no scale found
+      W-->>S: no plate or card detected
+      S->>U: ask for a reference card, or enter grams by hand
+    end
+  else permission denied
+    S->>U: explain, offer photo upload or manual entry
+  end
+```
+
+## Interfaces and data
+
+**Storage** (on the device; `localStorage` at first, IndexedDB once the PWA phase lands)
+
+| Key / store | Shape |
+|---|---|
+| `fs-profile` | `{ sex, birthYear, heightCm, weightKg, activity, goal: "recomp", mealsPerDay, plateDiameterCm, consents: { health, camera } }` |
+| `fs-targets` | `{ kcal, proteinG, fatG, carbsG, perMeal: {...}, method: "mifflin-st-jeor", computedAt }` |
+| `fs-diary` | `[{ id, date, meal, source: "recipe" \| "barcode" \| "photo" \| "manual", items: [{ name, grams, kcal, proteinG, fatG, carbsG, kcalRange? }] }]` |
+| `fs-weights` | `[{ date, kg }]` |
+
+**Static data** (built at build time, shipped with the app)
+
+| File | Shape | Source |
+|---|---|---|
+| `src/data/nutrition.json` | `{ "<ingredient>": { per100g: { kcal, protein, fat, carbs }, portions: { "<unit>": grams }, density?, typicalDepthCm? } }` | USDA FoodData Central (CC0) |
+| `src/data/recipe-macros.json` | `{ "<idMeal>": { servings, perServing: { kcal, protein, fat, carbs }, confidence } }` | Computed from TheMealDB recipes |
+
+**External calls (from the browser)**
+- TheMealDB: unchanged.
+- Open Food Facts: `GET /api/v2/product/{barcode}` with a descriptive `User-Agent` and attribution, cached on the device.
+
+**If cloud sync from [DESIGN.md](DESIGN.md) is built later:** add `profiles`, `diary_entries` and `weigh_ins` tables scoped by `user_id`. Health data syncs only with separate, explicit consent.
+
+## Safety, privacy and licensing
+
+| Area | Rule |
+|---|---|
+| Medical | Clear "not medical advice" notice on setup; 18+ only; screen out pregnancy, breastfeeding and eating-disorder history; calorie floor at BMR; 1%-per-week loss cap; neutral wording (no "good" or "bad" foods) |
+| Camera | Permission asked only after the user taps the camera button; a clear explanation first; works over HTTPS (GitHub Pages is HTTPS); a file-upload fallback (`capture="environment"`) for browsers that block live video |
+| Photos | Processed on the device only; never uploaded or stored unless the user chooses to save one |
+| Health data | Kept on the device by default; easy "delete all my data" button; no analytics on it |
+| USDA FoodData Central | Public domain (CC0); credit it in the app's About section |
+| Open Food Facts | ODbL: credit it, and keep any derived product database under the same licence; product images are CC BY-SA |
+| TheMealDB | Store only recipe IDs and computed numbers, not their recipe text |
+| Food photo datasets | Food-101 images are for research use only; any model trained for the app needs a dataset whose licence allows it (open question) |
+| App licence | All of the above is compatible with the project's AGPL-3.0-or-later licence |
+
+## File-level change plan
+
+| Phase | Files | Change |
+|---|---|---|
+| A. Targets + diary | `src/lib/nutrition/targets.js` (+ tests) | BMR, TDEE, calorie and macro targets, safety limits |
+| | `src/context/HealthContext.jsx` | Profile, targets, diary, weigh-ins with device storage |
+| | `src/pages/PlanPage.jsx`, `DiaryPage.jsx`, `App.jsx` | Setup flow with safety screening; targets view; daily diary with progress rings |
+| B. Diet recipes | `scripts/build-nutrition-db.mjs`, `scripts/build-recipe-macros.mjs` | Build-time data preparation (run by hand, output committed) |
+| | `src/data/nutrition.json`, `src/data/recipe-macros.json` | Generated data |
+| | `src/lib/nutrition/measures.js`, `estimate.js`, `rank.js` (+ tests) | Measure parsing, recipe estimates, diet ranking |
+| | `src/pages/DietRecipesPage.jsx`, `RecipeModal.jsx` | Diet recipe list and filters; macros, servings and "log to diary" in the modal |
+| C. Barcode | `src/camera/CameraView.jsx`, `src/camera/barcode.js`, `src/api/openfoodfacts.js` | Permission flow, barcode scan with fallback decoder, product lookup |
+| D. Photo v1 | `src/camera/vision.worker.js`, `src/camera/pipeline/*.js`, `src/data/food-geometry.json` | OpenCV.js scale, segmentation, area and grams; user picks food labels |
+| | `src/pages/SnapPage.jsx` | Snap screen with editable estimate |
+| E. Classifier | `ml/` (training notebook, export script), `public/models/food.onnx`, `src/camera/classify.js` | Train and evaluate a small food classifier; ONNX Runtime Web inference |
+| F. Progress | `src/pages/ProgressPage.jsx`, `src/lib/nutrition/adaptive.js` (+ tests) | Weight trend chart; suggested target adjustments |
+| All | `docs/ARCHITECTURE.md`, `README.md`, `docs/TECHNICAL_OVERVIEW.md` | Document the new features and their limits |
+
+## Delivery phases
+
+| Phase | Outcome | Rough effort | Depends on |
+|---|---|---|---|
+| A. Targets + diary | Profile setup with safety screening; daily targets; manual food diary | 3–4 days | — |
+| B. Diet recipes | Recipe calorie and macro estimates; Diet Recipes screen; log meals from recipes | 4–6 days | A |
+| C. Barcode | Scan packaged food and log it | 2 days | A |
+| D. Photo v1 | Camera estimate with OpenCV.js scale, regions and grams; user names each food | 5–7 days | A, B (nutrition table) |
+| E. Classifier | Automatic food suggestions from a trained model; measured accuracy | 1–2 weeks | D, a licensed dataset |
+| F. Progress | Weight trend and suggested target adjustments | 2–3 days | A |
+
+The PWA phase from [DESIGN.md](DESIGN.md) is recommended before D, so OpenCV.js (several MB of WebAssembly) and the model download once and are then cached.
+
+**Measuring the camera's accuracy (phase D and E):** weigh 30–50 home meals on a kitchen scale, photograph them, and compare the app's estimates with the true values (mean absolute percentage error for grams and for calories). Publish the result in the docs, as the project already does with its "Honest measurement" section.
+
+## Risks and open questions
+
+- **Photo estimates are inaccurate:** volume from one photo is ill-posed, and mixed or hidden foods (stews, sauces, rice under curry) are hard. → Show ranges, require confirmation, offer barcode and manual entry, and publish measured error.
+- **Unsafe diet use:** calorie targets can harm some people. → Hard limits in the engine, screening at setup, neutral language, and pointing people to professionals; reviewed before release.
+- **Download size and speed on phones:** OpenCV.js WebAssembly is several MB, plus the model. → Load only on the Snap screen, use a reduced OpenCV build, run in a Web Worker, cache with the service worker.
+- **Barcode support varies:** `BarcodeDetector` is missing in Safari and Firefox. → Feature-detect it and fall back to a WebAssembly decoder.
+- **Classifier training data licence:** Food-101 images are for research use only. → **You decide**: ship without a classifier, find a permissively licensed food dataset, or train on photos you take yourself.
+- **Recipe servings unknown:** TheMealDB has no servings field. → Default to 4, let the user change it, show a confidence score.
+- **Ingredient matching gaps:** some TheMealDB ingredients won't map cleanly to USDA foods. → Hand-checked mapping for the most common ingredients; unmapped ones lower the confidence score.
+- **Scope vs FridgeSaver's identity:** the app moves from "waste less food" towards fitness. → **You decide**: keep it inside FridgeSaver (recommended: "use it up" and "eat to your targets" work well together) or make a separate app.
+- **Where users are:** health data rules (for example GDPR in the EU) matter if sync is added later. → Device-only storage by default; revisit before any sync.
+
+## Related
+
+- [DESIGN.md](DESIGN.md): full-stack plan (PWA, Azure backend, sync)
+- [ARCHITECTURE.md](ARCHITECTURE.md): current architecture
+- ADRs to write: nutrition data source (bundled USDA vs a keyed API), in-browser model runtime (ONNX Runtime Web vs TensorFlow.js), classifier training data
+- LLDs to write: measure parser and recipe estimator; vision worker pipeline
+
+## Changelog
+
+- 2026-12-20: created (draft)
+- 2026-12-20: approved; added accounts that save the diet plan, progress and permission preferences
