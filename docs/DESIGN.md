@@ -161,7 +161,7 @@ Each phase is shippable on its own. Anonymous users keep today's local-only beha
 ## Related
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): current architecture and a short overview of this plan
-- [README → Planned features](../README.md#planned-features): the roadmap summary
+- [ROADMAP.md](ROADMAP.md): the roadmap summary
 - To write when work starts: ADRs for the hosting choice, the sync model and database authentication; LLDs for the sync engine and the `/api/sync` function
 
 ## Changelog
