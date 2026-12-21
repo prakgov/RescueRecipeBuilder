@@ -59,6 +59,18 @@ export function addWeighIn(data, { date, kg }) {
   return { ...data, weighIns };
 }
 
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+/** Add a diary entry: { date, meal, source, items: [{ name, grams?, kcal, proteinG, fatG, carbsG }] }. */
+export function addDiaryEntry(data, entry) {
+  requireHealthConsent(data);
+  return { ...data, diary: [...data.diary, { id: newId(), ...entry }] };
+}
+
+export function removeDiaryEntry(data, id) {
+  return { ...data, diary: data.diary.filter((e) => e.id !== id) };
+}
+
 /** What "Snap a meal" does. The browser's own permission still has the final say. */
 export function cameraAction(preferences) {
   if (preferences.camera === 'never') return 'offer-photo-upload';
