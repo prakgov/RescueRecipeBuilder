@@ -22,6 +22,7 @@ tags: [design, hld]
 - [Diet recipes](#diet-recipes)
 - [Camera calorie counter](#camera-calorie-counter)
 - [Accounts and permission preferences](#accounts-and-permission-preferences)
+  - [Password recovery](#password-recovery)
 - [Key interactions](#key-interactions)
 - [Interfaces and data](#interfaces-and-data)
 - [Safety, privacy and licensing](#safety-privacy-and-licensing)
@@ -190,9 +191,35 @@ Added after approval (2026-12-20): users create an account to save their plan an
 |---|---|
 | Create account | Display name, email (used only as the sign-in name) and a password of at least 8 characters |
 | Password check | PBKDF2-SHA-256 with a random salt (Web Crypto API); only the salt and a verifier are stored, never the password |
-| Data protection | Each account's data (profile, plan, diary, weigh-ins, permission preferences) is encrypted with AES-GCM using a key derived from the password, so another person using the same browser can't read it |
+| Data protection | Each account's data (profile, plan, diary, weigh-ins, permission preferences) is encrypted with AES-GCM using a random data key. The data key is stored only in encrypted ("wrapped") copies: one by a key derived from the password, one by each recovery code. Another person using the same browser can't read it |
 | Session | The key stays in memory for the open tab; signing out or closing the tab locks the data again |
-| Forgotten password | Can't be recovered (the data is encrypted with it); the user can delete the account and start again |
+| Forgotten password | Recover with one of 8 offline recovery codes and set a new password; see [Password recovery](#password-recovery) |
+
+### Password recovery
+
+Added 2026-12-21 ([issue #14](https://github.com/prakgov/RescueRecipeBuilder/issues/14)).
+
+| Part | How |
+|---|---|
+| Codes | 8 one-time codes per account, 16 characters of Crockford base32 (80 random bits), shown as `XXXX-XXXX-XXXX-XXXX`. Case, dashes, spaces and look-alike letters (O, I, L) don't matter |
+| Shown once | When the account is made (or upgraded); the user must tick "I've saved these" and can copy or download them |
+| Stored | Never in readable form: each code slot keeps a salt, a short SHA-256 tag to find the slot, and the data key wrapped by a PBKDF2 key from the code (100,000 rounds; codes carry far more entropy than passwords) |
+| Recover | Account name + one code + a new password. The code unwraps the data key, the new password wraps it again, and the data itself is untouched |
+| Replenish | The used code's slot is removed and a fresh code is added in its place, shown once, so 8 stay available |
+| New set | From Account while signed in; all old codes stop working |
+| Failures | A wrong name or wrong code gives the same answer. A too-short new password is refused before anything is written, so it never uses up a code |
+| Older accounts | Version 1 accounts (data key made straight from the password) move to the new format at their next sign-in and get codes then |
+
+```mermaid
+flowchart LR
+  P[Password] -->|PBKDF2| KP[Password key]
+  C1[Recovery code 1] -->|PBKDF2| K1[Code key 1]
+  C8[Recovery code ... 8] -->|PBKDF2| K8[Code key 8]
+  KP -->|unwraps| DK[(Random data key)]
+  K1 -->|unwraps| DK
+  K8 -->|unwraps| DK
+  DK -->|AES-GCM| D[Plan, diary, weigh-ins, preferences]
+```
 
 **Permission preferences saved with the account**
 
@@ -355,3 +382,4 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 - 2026-12-20: created (draft)
 - 2026-12-20: approved; added accounts that save the diet plan, progress and permission preferences
 - 2026-12-21: built on `feat/diet-planner`; added implementation status and the differences from this design
+- 2026-12-21: added password recovery with offline codes

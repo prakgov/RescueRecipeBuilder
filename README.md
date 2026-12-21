@@ -112,7 +112,7 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 
 | Route | Screen | What it does |
 |---|---|---|
-| `#/account` | **Account** | Create an account on this device. Your plan, diary, weigh-ins and permission choices are encrypted with a key made from your password (PBKDF2 + AES-GCM). Choose whether to store health data, how the camera is used (ask / allowed / never) and whether barcodes are looked up online. |
+| `#/account` | **Account** | Create an account on this device. Your plan, diary, weigh-ins and permission choices are encrypted (PBKDF2 + AES-GCM). You get 8 one-time offline recovery codes: if you forget your password, a code sets a new one, and the used code is replaced with a fresh one. Choose whether to store health data, how the camera is used (ask / allowed / never) and whether barcodes are looked up online. |
 | `#/plan` | **My Plan** | Calorie and macro targets for losing fat while keeping or building muscle (Mifflin-St Jeor, 10–20 % deficit, 1.6–2.2 g protein per kg). Never below resting energy, at most 1 % body weight a week, and no plan for minors, pregnancy, breastfeeding, eating-disorder history or BMI under 18.5. |
 | `#/diary` | **Food Diary** | Log food by hand (USDA values fill in from the grams), from a recipe, a barcode or a photo. Daily totals against your targets. |
 | `#/progress` | **Progress** | Weigh-ins, a weight chart, and after two weeks a suggested (never automatic) 100 kcal change if the trend is off. |
@@ -126,7 +126,7 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 
 **How it's tested.** Behaviour is written as Gherkin scenarios in [`features/`](features) and run by a small runner on Vitest ([`features/support/gherkin.js`](features/support/gherkin.js)). [`scripts/smoke-diet.cjs`](scripts/smoke-diet.cjs) walks the whole flow in a real browser, and [`scripts/verify-opencv.cjs`](scripts/verify-opencv.cjs) checks the vision step on a synthetic photo.
 
-**Known limits.** TheMealDB has no serving counts, so recipes are assumed to serve 4. Pale food on a white plate is hard to separate by colour; you can correct the grams. Accounts are per device, with no password reset.
+**Known limits.** TheMealDB has no serving counts, so recipes are assumed to serve 4. Pale food on a white plate is hard to separate by colour; you can correct the grams. Accounts are per device; a forgotten password needs one of the account's recovery codes.
 
 **Nutrition data.** USDA FoodData Central SR Legacy (public domain), taken from the [tempo-food-db](https://www.npmjs.com/package/tempo-food-db) dataset by TempoLife (CC-BY-4.0) and mapped to 120 common ingredients by [`scripts/build-nutrition.mjs`](scripts/build-nutrition.mjs). Product data from Open Food Facts is under the Open Database License.
 
