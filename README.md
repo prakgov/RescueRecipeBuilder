@@ -30,6 +30,9 @@ FridgeSaver is a React web app for people who want to use up what's in their fri
 
 | Route | Screen | What it does |
 |---|---|---|
+| `#/` | **Home** | A short introduction to the three features (recipe builder, diet planner, calorie counter), each with a link to its screen and its guide section. |
+| `#/guide` | **Guide book** | Step-by-step help for every screen, recovery codes and privacy, plus common questions. Sections can be linked to, e.g. `#/guide#diet-planner`. |
+| `#/feedback` | **Send feedback** | A short form (type, message, optional rating and reply address) that drafts an email to `feedback@example.com`, a placeholder until a real inbox exists. Technical details are only added if you tick the box; account and health data never are. |
 | `#/fridge` | **My Fridge** | Add ingredients (autocomplete from `list.php?i=list`) with use-by dates. Items are sorted by expiry and badged *Use now / Use soon / Fresh / Expired*. |
 | `#/matches` | **Recipe Matches** | Recipes ranked by how many fridge items they use, with expiring items weighted higher. |
 | `#/matches/:mealId` | Recipe modal | Used vs missing ingredients, instructions as a tickable step checklist (original text unchanged, one click away), and an **I cooked this** button that logs the meal and removes the used items. |
@@ -101,6 +104,10 @@ flowchart LR
 
 One-time setup (repo owner): **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
+| Home | Guide book | Send feedback |
+|---|---|---|
+| ![Home page with the three features](docs/images/home/home.png) | ![Guide book open at the diet planner](docs/images/home/guide.png) | ![Feedback form with a drafted email](docs/images/home/feedback.png) |
+
 ## Notes
 
 - No CO₂ or money-saved claims are made. The app only counts ingredients you actually used.
@@ -108,7 +115,7 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 
 ## Diet planning, calorie counter and accounts
 
-> **In progress on the `feat/diet-planner` branch** ([issue #12](https://github.com/prakgov/RescueRecipeBuilder/issues/12)). Design: [docs/DESIGN-DIET.md](docs/DESIGN-DIET.md). FridgeSaver gives general nutrition estimates, not medical advice.
+> Design: [docs/DESIGN-DIET.md](docs/DESIGN-DIET.md). FridgeSaver gives general nutrition estimates, not medical advice.
 
 | Route | Screen | What it does |
 |---|---|---|
@@ -124,7 +131,7 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 |---|---|
 | ![My Plan with targets](docs/images/diet/02-plan.png) | ![Photo estimate with the plate outlined](docs/images/diet/03-snap-meal.png) |
 
-**How it's tested.** Behaviour is written as Gherkin scenarios in [`features/`](features) and run by a small runner on Vitest ([`features/support/gherkin.js`](features/support/gherkin.js)). [`scripts/smoke-diet.cjs`](scripts/smoke-diet.cjs) walks the whole flow in a real browser, and [`scripts/verify-opencv.cjs`](scripts/verify-opencv.cjs) checks the vision step on a synthetic photo.
+**How it's tested.** Behaviour is written as Gherkin scenarios in [`features/`](features) and run by a small runner on Vitest ([`features/support/gherkin.js`](features/support/gherkin.js)). [`scripts/smoke-diet.cjs`](scripts/smoke-diet.cjs), [`smoke-recovery.cjs`](scripts/smoke-recovery.cjs) and [`smoke-home.cjs`](scripts/smoke-home.cjs) walk the flows in a real browser, and [`scripts/verify-opencv.cjs`](scripts/verify-opencv.cjs) checks the vision step on a synthetic photo.
 
 **Known limits.** TheMealDB has no serving counts, so recipes are assumed to serve 4. Pale food on a white plate is hard to separate by colour; you can correct the grams. Accounts are per device; a forgotten password needs one of the account's recovery codes.
 
