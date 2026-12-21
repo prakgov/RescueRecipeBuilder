@@ -1,0 +1,1353 @@
+{
+ "about": "Calories and macros per 100 g. Source: USDA FoodData Central, SR Legacy (public domain), via the tempo-food-db dataset by TempoLife (CC-BY-4.0). Gram weights and densities are curated estimates.",
+ "foods": {
+  "chicken breast": {
+   "kcal": 108,
+   "proteinG": 20.3,
+   "fatG": 3,
+   "carbsG": 0,
+   "usda": "Chicken, breast, skinless, boneless, meat only",
+   "each": 170
+  },
+  "chicken thigh": {
+   "kcal": 121,
+   "proteinG": 19.7,
+   "fatG": 4.1,
+   "carbsG": 0,
+   "usda": "Chicken, dark meat, thigh, meat only, raw",
+   "each": 100
+  },
+  "whole chicken": {
+   "kcal": 172,
+   "proteinG": 20.9,
+   "fatG": 9.3,
+   "carbsG": 0,
+   "usda": "Chicken, breast, meat and skin, raw",
+   "each": 1500
+  },
+  "minced beef": {
+   "kcal": 215,
+   "proteinG": 18.6,
+   "fatG": 15,
+   "carbsG": 0,
+   "usda": "Beef, ground, 85% lean meat / 15% fat, raw"
+  },
+  "beef": {
+   "kcal": 199,
+   "proteinG": 19.7,
+   "fatG": 13.4,
+   "carbsG": 0,
+   "usda": "Beef, loin, top sirloin cap steak, boneless, raw",
+   "each": 225
+  },
+  "lamb": {
+   "kcal": 185,
+   "proteinG": 19,
+   "fatG": 11.5,
+   "carbsG": 0,
+   "usda": "Lamb, leg, shank half, raw"
+  },
+  "minced lamb": {
+   "kcal": 282,
+   "proteinG": 16.6,
+   "fatG": 23.4,
+   "carbsG": 0,
+   "usda": "Lamb, ground, raw"
+  },
+  "pork": {
+   "kcal": 140,
+   "proteinG": 20.8,
+   "fatG": 5.6,
+   "carbsG": 0,
+   "usda": "Pork, fresh, loin, country-style ribs, raw",
+   "each": 200
+  },
+  "minced pork": {
+   "kcal": 263,
+   "proteinG": 16.9,
+   "fatG": 21.2,
+   "carbsG": 0,
+   "usda": "Pork, fresh, ground, raw"
+  },
+  "bacon": {
+   "kcal": 468,
+   "proteinG": 33.9,
+   "fatG": 35.1,
+   "carbsG": 1.7,
+   "usda": "Pork, cured, bacon, pre-sliced, cooked",
+   "each": 10,
+   "units": {
+    "rasher": 10,
+    "slice": 10,
+    "strip": 10
+   }
+  },
+  "sausage": {
+   "kcal": 290,
+   "proteinG": 13.9,
+   "fatG": 24.3,
+   "carbsG": 3,
+   "usda": "Sausage, Italian, pork, mild, raw",
+   "each": 70
+  },
+  "ham": {
+   "kcal": 164,
+   "proteinG": 16.6,
+   "fatG": 8.8,
+   "carbsG": 3.6,
+   "usda": "Ham, sliced, regular (approximately 11% fat)",
+   "units": {
+    "slice": 28
+   }
+  },
+  "turkey mince": {
+   "kcal": 150,
+   "proteinG": 18.7,
+   "fatG": 8.3,
+   "carbsG": 0,
+   "usda": "Turkey, ground, 93% lean, 7% fat, raw"
+  },
+  "salmon": {
+   "kcal": 208,
+   "proteinG": 20.4,
+   "fatG": 13.4,
+   "carbsG": 0,
+   "usda": "Fish, salmon, Atlantic, farmed, raw",
+   "each": 140
+  },
+  "cod": {
+   "kcal": 82,
+   "proteinG": 17.8,
+   "fatG": 0.7,
+   "carbsG": 0,
+   "usda": "Fish, cod, Atlantic, raw",
+   "each": 140
+  },
+  "tuna": {
+   "kcal": 86,
+   "proteinG": 19.4,
+   "fatG": 1,
+   "carbsG": 0,
+   "usda": "Fish, tuna, light, canned in water, drained solids",
+   "units": {
+    "can": 120,
+    "tin": 120
+   }
+  },
+  "prawns": {
+   "kcal": 99,
+   "proteinG": 24,
+   "fatG": 0.3,
+   "carbsG": 0.2,
+   "usda": "Crustaceans, shrimp, cooked",
+   "each": 12
+  },
+  "egg": {
+   "kcal": 143,
+   "proteinG": 12.6,
+   "fatG": 9.5,
+   "carbsG": 0.7,
+   "usda": "Egg, whole, raw, fresh",
+   "each": 50
+  },
+  "milk": {
+   "kcal": 61,
+   "proteinG": 3.2,
+   "fatG": 3.3,
+   "carbsG": 4.8,
+   "usda": "Milk, whole, 3.25% milkfat, with added vitamin D",
+   "gPerMl": 1.03
+  },
+  "butter": {
+   "kcal": 717,
+   "proteinG": 0.9,
+   "fatG": 81.1,
+   "carbsG": 0.1,
+   "usda": "Butter, salted",
+   "units": {
+    "stick": 113,
+    "knob": 15
+   },
+   "gPerMl": 0.96
+  },
+  "cheddar cheese": {
+   "kcal": 403,
+   "proteinG": 22.9,
+   "fatG": 33.3,
+   "carbsG": 3.4,
+   "usda": "Cheese, cheddar",
+   "units": {
+    "slice": 20
+   },
+   "gPerMl": 0.47
+  },
+  "parmesan": {
+   "kcal": 420,
+   "proteinG": 28.4,
+   "fatG": 27.8,
+   "carbsG": 13.9,
+   "usda": "Cheese, parmesan, grated",
+   "gPerMl": 0.42
+  },
+  "mozzarella": {
+   "kcal": 295,
+   "proteinG": 23.8,
+   "fatG": 19.8,
+   "carbsG": 5.6,
+   "usda": "Cheese, mozzarella, low moisture, part-skim",
+   "each": 125,
+   "gPerMl": 0.47
+  },
+  "feta": {
+   "kcal": 265,
+   "proteinG": 14.2,
+   "fatG": 21.5,
+   "carbsG": 3.9,
+   "usda": "Cheese, feta",
+   "gPerMl": 0.6
+  },
+  "cream cheese": {
+   "kcal": 350,
+   "proteinG": 6.2,
+   "fatG": 34.4,
+   "carbsG": 5.5,
+   "usda": "Cheese, cream",
+   "gPerMl": 0.98
+  },
+  "greek yogurt": {
+   "kcal": 97,
+   "proteinG": 9,
+   "fatG": 5,
+   "carbsG": 4,
+   "usda": "Yogurt, Greek, plain, whole milk",
+   "gPerMl": 1.04
+  },
+  "yogurt": {
+   "kcal": 61,
+   "proteinG": 3.5,
+   "fatG": 3.3,
+   "carbsG": 4.7,
+   "usda": "Yogurt, plain, whole milk",
+   "gPerMl": 1.04
+  },
+  "double cream": {
+   "kcal": 340,
+   "proteinG": 2.8,
+   "fatG": 36.1,
+   "carbsG": 2.8,
+   "usda": "Cream, fluid, heavy whipping",
+   "gPerMl": 1
+  },
+  "sour cream": {
+   "kcal": 198,
+   "proteinG": 2.4,
+   "fatG": 19.4,
+   "carbsG": 4.6,
+   "usda": "Cream, sour, cultured",
+   "gPerMl": 1
+  },
+  "rice": {
+   "kcal": 365,
+   "proteinG": 7.1,
+   "fatG": 0.7,
+   "carbsG": 80,
+   "usda": "Rice, white, long-grain, raw",
+   "cooked": {
+    "kcal": 130,
+    "proteinG": 2.7,
+    "fatG": 0.3,
+    "carbsG": 28.2,
+    "usda": "Rice, white, long-grain, cooked"
+   },
+   "gPerMl": 0.79
+  },
+  "brown rice": {
+   "kcal": 367,
+   "proteinG": 7.5,
+   "fatG": 3.2,
+   "carbsG": 76.3,
+   "usda": "Rice, brown, long-grain, raw",
+   "cooked": {
+    "kcal": 123,
+    "proteinG": 2.7,
+    "fatG": 1,
+    "carbsG": 25.6,
+    "usda": "Rice, brown, long-grain, cooked"
+   },
+   "gPerMl": 0.79
+  },
+  "pasta": {
+   "kcal": 371,
+   "proteinG": 13,
+   "fatG": 1.5,
+   "carbsG": 74.7,
+   "usda": "Pasta, dry",
+   "cooked": {
+    "kcal": 158,
+    "proteinG": 5.8,
+    "fatG": 0.9,
+    "carbsG": 30.9,
+    "usda": "Pasta, cooked, without added salt"
+   },
+   "gPerMl": 0.42
+  },
+  "egg noodles": {
+   "kcal": 138,
+   "proteinG": 4.5,
+   "fatG": 2.1,
+   "carbsG": 25.2,
+   "usda": "Noodles, egg, cooked",
+   "units": {
+    "nest": 125
+   }
+  },
+  "plain flour": {
+   "kcal": 364,
+   "proteinG": 10.3,
+   "fatG": 1,
+   "carbsG": 76.3,
+   "usda": "Wheat flour, white, all-purpose",
+   "gPerMl": 0.53
+  },
+  "bread": {
+   "kcal": 266,
+   "proteinG": 8.9,
+   "fatG": 3.3,
+   "carbsG": 49.4,
+   "usda": "Bread, white",
+   "units": {
+    "slice": 30,
+    "loaf": 800
+   }
+  },
+  "breadcrumbs": {
+   "kcal": 395,
+   "proteinG": 13.4,
+   "fatG": 5.3,
+   "carbsG": 72,
+   "usda": "Bread, crumbs, dry, grated, plain",
+   "gPerMl": 0.46
+  },
+  "oats": {
+   "kcal": 379,
+   "proteinG": 13.2,
+   "fatG": 6.5,
+   "carbsG": 67.7,
+   "usda": "Cereals, oats, regular and quick, not fortified, dry",
+   "gPerMl": 0.34
+  },
+  "quinoa": {
+   "kcal": 368,
+   "proteinG": 14.1,
+   "fatG": 6.1,
+   "carbsG": 64.2,
+   "usda": "Quinoa, uncooked",
+   "cooked": {
+    "kcal": 120,
+    "proteinG": 4.4,
+    "fatG": 1.9,
+    "carbsG": 21.3,
+    "usda": "Quinoa, cooked"
+   },
+   "gPerMl": 0.72
+  },
+  "couscous": {
+   "kcal": 376,
+   "proteinG": 12.8,
+   "fatG": 0.6,
+   "carbsG": 77.4,
+   "usda": "Couscous, dry",
+   "cooked": {
+    "kcal": 112,
+    "proteinG": 3.8,
+    "fatG": 0.2,
+    "carbsG": 23.2,
+    "usda": "Couscous, cooked"
+   },
+   "gPerMl": 0.73
+  },
+  "flour tortillas": {
+   "kcal": 297,
+   "proteinG": 8,
+   "fatG": 7.6,
+   "carbsG": 49.3,
+   "usda": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+   "each": 45
+  },
+  "cornflour": {
+   "kcal": 381,
+   "proteinG": 0.3,
+   "fatG": 0.1,
+   "carbsG": 91.3,
+   "usda": "Cornstarch",
+   "gPerMl": 0.54
+  },
+  "potato": {
+   "kcal": 77,
+   "proteinG": 2.1,
+   "fatG": 0.1,
+   "carbsG": 17.5,
+   "usda": "Potatoes, flesh and skin, raw",
+   "each": 213
+  },
+  "sweet potato": {
+   "kcal": 86,
+   "proteinG": 1.6,
+   "fatG": 0.1,
+   "carbsG": 20.1,
+   "usda": "Sweet potato, raw, unprepared",
+   "each": 130
+  },
+  "onion": {
+   "kcal": 40,
+   "proteinG": 1.1,
+   "fatG": 0.1,
+   "carbsG": 9.3,
+   "usda": "Onions, raw",
+   "each": 110,
+   "gPerMl": 0.68
+  },
+  "spring onions": {
+   "kcal": 32,
+   "proteinG": 1.8,
+   "fatG": 0.2,
+   "carbsG": 7.3,
+   "usda": "Onions, spring or scallions, raw",
+   "each": 15
+  },
+  "garlic": {
+   "kcal": 149,
+   "proteinG": 6.4,
+   "fatG": 0.5,
+   "carbsG": 33.1,
+   "usda": "Garlic, raw",
+   "each": 3,
+   "units": {
+    "clove": 3,
+    "bulb": 40,
+    "head": 40
+   },
+   "gPerMl": 0.57
+  },
+  "ginger": {
+   "kcal": 80,
+   "proteinG": 1.8,
+   "fatG": 0.8,
+   "carbsG": 17.8,
+   "usda": "Ginger root, raw",
+   "each": 15,
+   "units": {
+    "piece": 15,
+    "thumb": 15
+   },
+   "gPerMl": 0.4
+  },
+  "carrot": {
+   "kcal": 41,
+   "proteinG": 0.9,
+   "fatG": 0.2,
+   "carbsG": 9.6,
+   "usda": "Carrots, raw",
+   "each": 61,
+   "gPerMl": 0.54
+  },
+  "celery": {
+   "kcal": 14,
+   "proteinG": 0.7,
+   "fatG": 0.2,
+   "carbsG": 3,
+   "usda": "Celery, raw",
+   "each": 40,
+   "units": {
+    "stick": 40,
+    "stalk": 40
+   }
+  },
+  "tomato": {
+   "kcal": 16,
+   "proteinG": 0.8,
+   "fatG": 0.3,
+   "carbsG": 3.5,
+   "usda": "Tomatoes, red, ripe, canned, packed in tomato juice",
+   "each": 123,
+   "gPerMl": 1
+  },
+  "chopped tomatoes": {
+   "kcal": 16,
+   "proteinG": 0.8,
+   "fatG": 0.3,
+   "carbsG": 3.5,
+   "usda": "Tomatoes, red, ripe, canned, packed in tomato juice",
+   "units": {
+    "can": 400,
+    "tin": 400
+   },
+   "gPerMl": 1.02
+  },
+  "tomato puree": {
+   "kcal": 82,
+   "proteinG": 4.3,
+   "fatG": 0.5,
+   "carbsG": 18.9,
+   "usda": "Tomato products, canned, paste, without salt added",
+   "gPerMl": 1.05
+  },
+  "passata": {
+   "kcal": 38,
+   "proteinG": 1.7,
+   "fatG": 0.2,
+   "carbsG": 9,
+   "usda": "Tomato products, canned, puree, without salt added",
+   "gPerMl": 1.03
+  },
+  "spinach": {
+   "kcal": 23,
+   "proteinG": 2.9,
+   "fatG": 0.4,
+   "carbsG": 3.6,
+   "usda": "Spinach, raw",
+   "gPerMl": 0.13
+  },
+  "broccoli": {
+   "kcal": 34,
+   "proteinG": 2.8,
+   "fatG": 0.4,
+   "carbsG": 6.6,
+   "usda": "Broccoli, raw",
+   "units": {
+    "head": 350,
+    "floret": 10
+   },
+   "gPerMl": 0.38
+  },
+  "peas": {
+   "kcal": 77,
+   "proteinG": 5.2,
+   "fatG": 0.4,
+   "carbsG": 13.6,
+   "usda": "Peas, green, frozen, unprepared",
+   "gPerMl": 0.6
+  },
+  "mushrooms": {
+   "kcal": 22,
+   "proteinG": 3.1,
+   "fatG": 0.3,
+   "carbsG": 3.3,
+   "usda": "Mushrooms, white, raw",
+   "each": 18,
+   "gPerMl": 0.3
+  },
+  "red pepper": {
+   "kcal": 26,
+   "proteinG": 1,
+   "fatG": 0.3,
+   "carbsG": 6,
+   "usda": "Peppers, sweet, red, raw",
+   "each": 119
+  },
+  "green pepper": {
+   "kcal": 20,
+   "proteinG": 0.9,
+   "fatG": 0.2,
+   "carbsG": 4.6,
+   "usda": "Peppers, sweet, green, raw",
+   "each": 119
+  },
+  "courgette": {
+   "kcal": 15,
+   "proteinG": 1.1,
+   "fatG": 0.4,
+   "carbsG": 2.7,
+   "usda": "Squash, summer, zucchini, cooked, boiled",
+   "each": 196
+  },
+  "aubergine": {
+   "kcal": 25,
+   "proteinG": 1,
+   "fatG": 0.2,
+   "carbsG": 5.9,
+   "usda": "Eggplant, raw",
+   "each": 458
+  },
+  "cabbage": {
+   "kcal": 25,
+   "proteinG": 1.3,
+   "fatG": 0.1,
+   "carbsG": 5.8,
+   "usda": "Cabbage, raw",
+   "units": {
+    "head": 900
+   },
+   "gPerMl": 0.38
+  },
+  "lettuce": {
+   "kcal": 17,
+   "proteinG": 1.2,
+   "fatG": 0.3,
+   "carbsG": 3.3,
+   "usda": "Lettuce, cos or romaine, raw",
+   "units": {
+    "head": 540,
+    "leaf": 10
+   }
+  },
+  "cucumber": {
+   "kcal": 15,
+   "proteinG": 0.7,
+   "fatG": 0.1,
+   "carbsG": 3.6,
+   "usda": "Cucumber, with peel, raw",
+   "each": 300
+  },
+  "avocado": {
+   "kcal": 160,
+   "proteinG": 2,
+   "fatG": 14.7,
+   "carbsG": 8.5,
+   "usda": "Avocados, raw",
+   "each": 150
+  },
+  "leek": {
+   "kcal": 61,
+   "proteinG": 1.5,
+   "fatG": 0.3,
+   "carbsG": 14.2,
+   "usda": "Leeks, (bulb and lower leaf-portion), raw",
+   "each": 89
+  },
+  "chilli": {
+   "kcal": 40,
+   "proteinG": 1.9,
+   "fatG": 0.4,
+   "carbsG": 8.8,
+   "usda": "Peppers, hot chili, red, raw",
+   "each": 45
+  },
+  "sweetcorn": {
+   "kcal": 64,
+   "proteinG": 2.2,
+   "fatG": 1.4,
+   "carbsG": 13,
+   "usda": "Corn, sweet, yellow, canned, drained solids",
+   "units": {
+    "can": 200,
+    "tin": 200
+   },
+   "gPerMl": 0.69
+  },
+  "green beans": {
+   "kcal": 31,
+   "proteinG": 1.8,
+   "fatG": 0.2,
+   "carbsG": 7,
+   "usda": "Beans, snap, green, raw",
+   "gPerMl": 0.46
+  },
+  "cauliflower": {
+   "kcal": 25,
+   "proteinG": 1.9,
+   "fatG": 0.3,
+   "carbsG": 5,
+   "usda": "Cauliflower, raw",
+   "units": {
+    "head": 575,
+    "floret": 13
+   }
+  },
+  "lemon": {
+   "kcal": 29,
+   "proteinG": 1.1,
+   "fatG": 0.3,
+   "carbsG": 9.3,
+   "usda": "Lemons, raw, without peel",
+   "each": 58
+  },
+  "lemon juice": {
+   "kcal": 22,
+   "proteinG": 0.4,
+   "fatG": 0.2,
+   "carbsG": 6.9,
+   "usda": "Lemon juice, raw",
+   "gPerMl": 1
+  },
+  "lime": {
+   "kcal": 30,
+   "proteinG": 0.7,
+   "fatG": 0.2,
+   "carbsG": 10.5,
+   "usda": "Limes, raw",
+   "each": 67
+  },
+  "lime juice": {
+   "kcal": 25,
+   "proteinG": 0.4,
+   "fatG": 0.1,
+   "carbsG": 8.4,
+   "usda": "Lime juice, raw",
+   "gPerMl": 1
+  },
+  "banana": {
+   "kcal": 89,
+   "proteinG": 1.1,
+   "fatG": 0.3,
+   "carbsG": 22.8,
+   "usda": "Bananas, raw",
+   "each": 118
+  },
+  "apple": {
+   "kcal": 52,
+   "proteinG": 0.3,
+   "fatG": 0.2,
+   "carbsG": 13.8,
+   "usda": "Apples, raw, with skin",
+   "each": 182
+  },
+  "orange": {
+   "kcal": 47,
+   "proteinG": 0.9,
+   "fatG": 0.1,
+   "carbsG": 11.8,
+   "usda": "Oranges, raw",
+   "each": 131
+  },
+  "strawberries": {
+   "kcal": 32,
+   "proteinG": 0.7,
+   "fatG": 0.3,
+   "carbsG": 7.7,
+   "usda": "Strawberries, raw",
+   "each": 12,
+   "gPerMl": 0.6
+  },
+  "blueberries": {
+   "kcal": 57,
+   "proteinG": 0.7,
+   "fatG": 0.3,
+   "carbsG": 14.5,
+   "usda": "Blueberries, raw",
+   "gPerMl": 0.62
+  },
+  "raisins": {
+   "kcal": 299,
+   "proteinG": 3.3,
+   "fatG": 0.3,
+   "carbsG": 79.3,
+   "usda": "Raisins, dark, seedless",
+   "gPerMl": 0.69
+  },
+  "chickpeas": {
+   "kcal": 139,
+   "proteinG": 7.1,
+   "fatG": 2.8,
+   "carbsG": 22.5,
+   "usda": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids",
+   "units": {
+    "can": 240,
+    "tin": 240
+   },
+   "gPerMl": 0.7
+  },
+  "kidney beans": {
+   "kcal": 124,
+   "proteinG": 8,
+   "fatG": 1.1,
+   "carbsG": 21.5,
+   "usda": "Beans, kidney, red, mature seeds, canned",
+   "units": {
+    "can": 240,
+    "tin": 240
+   },
+   "gPerMl": 0.75
+  },
+  "black beans": {
+   "kcal": 132,
+   "proteinG": 8.9,
+   "fatG": 0.5,
+   "carbsG": 23.7,
+   "usda": "Beans, black, mature seeds, cooked, boiled",
+   "units": {
+    "can": 240,
+    "tin": 240
+   },
+   "gPerMl": 0.75
+  },
+  "lentils": {
+   "kcal": 352,
+   "proteinG": 24.6,
+   "fatG": 1.1,
+   "carbsG": 63.4,
+   "usda": "Lentils, raw",
+   "cooked": {
+    "kcal": 116,
+    "proteinG": 9,
+    "fatG": 0.4,
+    "carbsG": 20.1,
+    "usda": "Lentils, mature seeds, cooked, boiled, without salt"
+   },
+   "gPerMl": 0.81
+  },
+  "tofu": {
+   "kcal": 144,
+   "proteinG": 17.3,
+   "fatG": 8.7,
+   "carbsG": 2.8,
+   "usda": "Tofu, raw, firm, prepared with calcium sulfate",
+   "units": {
+    "block": 400
+   }
+  },
+  "peanut butter": {
+   "kcal": 598,
+   "proteinG": 22.2,
+   "fatG": 51.4,
+   "carbsG": 22.3,
+   "usda": "Peanut butter, smooth style, with salt",
+   "gPerMl": 1.09
+  },
+  "almonds": {
+   "kcal": 579,
+   "proteinG": 21.2,
+   "fatG": 49.9,
+   "carbsG": 21.6,
+   "usda": "Nuts, almonds",
+   "gPerMl": 0.6
+  },
+  "walnuts": {
+   "kcal": 654,
+   "proteinG": 15.2,
+   "fatG": 65.2,
+   "carbsG": 13.7,
+   "usda": "Nuts, walnuts, english",
+   "gPerMl": 0.5
+  },
+  "cashew nuts": {
+   "kcal": 553,
+   "proteinG": 18.2,
+   "fatG": 43.9,
+   "carbsG": 30.2,
+   "usda": "Nuts, cashew nuts, raw",
+   "gPerMl": 0.55
+  },
+  "sesame seeds": {
+   "kcal": 573,
+   "proteinG": 17.7,
+   "fatG": 49.7,
+   "carbsG": 23.5,
+   "usda": "Seeds, sesame seeds, whole, dried",
+   "gPerMl": 0.6
+  },
+  "coconut milk": {
+   "kcal": 197,
+   "proteinG": 2,
+   "fatG": 21.3,
+   "carbsG": 2.8,
+   "usda": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+   "units": {
+    "can": 400,
+    "tin": 400
+   },
+   "gPerMl": 0.96
+  },
+  "olive oil": {
+   "kcal": 884,
+   "proteinG": 0,
+   "fatG": 100,
+   "carbsG": 0,
+   "usda": "Oil, olive, salad or cooking",
+   "gPerMl": 0.92
+  },
+  "vegetable oil": {
+   "kcal": 884,
+   "proteinG": 0,
+   "fatG": 100,
+   "carbsG": 0,
+   "usda": "Oil, canola",
+   "gPerMl": 0.92
+  },
+  "sesame oil": {
+   "kcal": 884,
+   "proteinG": 0,
+   "fatG": 100,
+   "carbsG": 0,
+   "usda": "Oil, sesame, salad or cooking",
+   "gPerMl": 0.92
+  },
+  "soy sauce": {
+   "kcal": 53,
+   "proteinG": 8.1,
+   "fatG": 0.6,
+   "carbsG": 4.9,
+   "usda": "Soy sauce made from soy and wheat (shoyu)",
+   "gPerMl": 1.08
+  },
+  "honey": {
+   "kcal": 304,
+   "proteinG": 0.3,
+   "fatG": 0,
+   "carbsG": 82.4,
+   "usda": "Honey",
+   "gPerMl": 1.42
+  },
+  "maple syrup": {
+   "kcal": 260,
+   "proteinG": 0,
+   "fatG": 0.1,
+   "carbsG": 67,
+   "usda": "Syrups, maple",
+   "gPerMl": 1.32
+  },
+  "sugar": {
+   "kcal": 387,
+   "proteinG": 0,
+   "fatG": 0,
+   "carbsG": 100,
+   "usda": "Sugars, granulated",
+   "gPerMl": 0.85
+  },
+  "brown sugar": {
+   "kcal": 380,
+   "proteinG": 0.1,
+   "fatG": 0,
+   "carbsG": 98.1,
+   "usda": "Sugars, brown",
+   "gPerMl": 0.93
+  },
+  "dark chocolate": {
+   "kcal": 598,
+   "proteinG": 7.8,
+   "fatG": 42.6,
+   "carbsG": 45.9,
+   "usda": "Chocolate, dark, 70-85% cacao solids"
+  },
+  "cocoa": {
+   "kcal": 228,
+   "proteinG": 19.6,
+   "fatG": 13.7,
+   "carbsG": 57.9,
+   "usda": "Cocoa, dry powder, unsweetened",
+   "gPerMl": 0.36
+  },
+  "mustard": {
+   "kcal": 60,
+   "proteinG": 3.7,
+   "fatG": 3.3,
+   "carbsG": 5.8,
+   "usda": "Mustard, prepared, yellow",
+   "gPerMl": 1.05
+  },
+  "ketchup": {
+   "kcal": 101,
+   "proteinG": 1,
+   "fatG": 0.1,
+   "carbsG": 27.4,
+   "usda": "Catsup",
+   "gPerMl": 1.1
+  },
+  "mayonnaise": {
+   "kcal": 688,
+   "proteinG": 0,
+   "fatG": 77.8,
+   "carbsG": 0.3,
+   "usda": "Mayonnaise dressing, no cholesterol",
+   "gPerMl": 0.93
+  },
+  "vinegar": {
+   "kcal": 19,
+   "proteinG": 0,
+   "fatG": 0,
+   "carbsG": 0.3,
+   "usda": "Vinegar, red wine",
+   "gPerMl": 1
+  },
+  "balsamic vinegar": {
+   "kcal": 88,
+   "proteinG": 0.5,
+   "fatG": 0,
+   "carbsG": 17,
+   "usda": "Vinegar, balsamic",
+   "gPerMl": 1.06
+  },
+  "baking powder": {
+   "kcal": 51,
+   "proteinG": 0.1,
+   "fatG": 0,
+   "carbsG": 24.1,
+   "usda": "Leavening agents, baking powder, double-acting, straight phosphate",
+   "gPerMl": 0.9
+  },
+  "chicken stock": {
+   "kcal": 16,
+   "proteinG": 2,
+   "fatG": 0.6,
+   "carbsG": 0.4,
+   "usda": "Soup, chicken broth, canned, prepared with equal volume water",
+   "gPerMl": 1
+  },
+  "vegetable stock": {
+   "kcal": 5,
+   "proteinG": 0.4,
+   "fatG": 0.1,
+   "carbsG": 0.6,
+   "usda": "Soup, chicken broth cubes, dry, prepared with water",
+   "gPerMl": 1
+  },
+  "beef stock": {
+   "kcal": 12,
+   "proteinG": 2.2,
+   "fatG": 0,
+   "carbsG": 0.7,
+   "usda": "Soup, beef broth, bouillon, consomme, prepared with equal volume water",
+   "gPerMl": 1
+  },
+  "stock cube": {
+   "kcal": 198,
+   "proteinG": 14.6,
+   "fatG": 4.7,
+   "carbsG": 23.5,
+   "usda": "Soup, chicken broth cubes, dry",
+   "each": 10,
+   "units": {
+    "cube": 10
+   }
+  },
+  "basil": {
+   "kcal": 23,
+   "proteinG": 3.2,
+   "fatG": 0.6,
+   "carbsG": 2.7,
+   "usda": "Basil, fresh",
+   "units": {
+    "leaf": 0.5,
+    "bunch": 25,
+    "sprig": 1
+   },
+   "gPerMl": 0.09
+  },
+  "parsley": {
+   "kcal": 36,
+   "proteinG": 3,
+   "fatG": 0.8,
+   "carbsG": 6.3,
+   "usda": "Parsley, fresh",
+   "units": {
+    "bunch": 25,
+    "sprig": 1
+   },
+   "gPerMl": 0.25
+  },
+  "coriander": {
+   "kcal": 23,
+   "proteinG": 2.1,
+   "fatG": 0.5,
+   "carbsG": 3.7,
+   "usda": "Coriander (cilantro) leaves, raw",
+   "units": {
+    "bunch": 25,
+    "sprig": 1
+   },
+   "gPerMl": 0.07
+  },
+  "cumin": {
+   "kcal": 375,
+   "proteinG": 17.8,
+   "fatG": 22.3,
+   "carbsG": 44.2,
+   "usda": "Spices, cumin seed",
+   "gPerMl": 0.45
+  },
+  "paprika": {
+   "kcal": 282,
+   "proteinG": 14.1,
+   "fatG": 12.9,
+   "carbsG": 54,
+   "usda": "Spices, paprika",
+   "gPerMl": 0.45
+  },
+  "dried basil": {
+   "kcal": 233,
+   "proteinG": 23,
+   "fatG": 4.1,
+   "carbsG": 47.8,
+   "usda": "Spices, basil, dried",
+   "gPerMl": 0.15
+  },
+  "black pepper": {
+   "kcal": 251,
+   "proteinG": 10.4,
+   "fatG": 3.3,
+   "carbsG": 64,
+   "usda": "Spices, pepper, black",
+   "gPerMl": 0.49
+  },
+  "salt": {
+   "kcal": 0,
+   "proteinG": 0,
+   "fatG": 0,
+   "carbsG": 0,
+   "usda": null,
+   "gPerMl": 1.2
+  },
+  "water": {
+   "kcal": 0,
+   "proteinG": 0,
+   "fatG": 0,
+   "carbsG": 0,
+   "usda": null,
+   "gPerMl": 1
+  }
+ },
+ "aliases": {
+  "chicken breasts": "chicken breast",
+  "chicken fillet": "chicken breast",
+  "chicken fillets": "chicken breast",
+  "chicken": "chicken breast",
+  "chicken thighs": "chicken thigh",
+  "boneless chicken thighs": "chicken thigh",
+  "beef mince": "minced beef",
+  "ground beef": "minced beef",
+  "lean minced beef": "minced beef",
+  "stewing beef": "beef",
+  "beef brisket": "beef",
+  "braising steak": "beef",
+  "beef fillet": "beef",
+  "sirloin steak": "beef",
+  "steak": "beef",
+  "lamb leg": "lamb",
+  "lamb shoulder": "lamb",
+  "lamb mince": "minced lamb",
+  "ground lamb": "minced lamb",
+  "pork loin": "pork",
+  "pork chops": "pork",
+  "pork shoulder": "pork",
+  "pork mince": "minced pork",
+  "ground pork": "minced pork",
+  "streaky bacon": "bacon",
+  "bacon rashers": "bacon",
+  "smoked bacon": "bacon",
+  "pancetta": "bacon",
+  "sausages": "sausage",
+  "pork sausages": "sausage",
+  "italian sausage": "sausage",
+  "ground turkey": "turkey mince",
+  "minced turkey": "turkey mince",
+  "salmon fillet": "salmon",
+  "salmon fillets": "salmon",
+  "cod fillet": "cod",
+  "cod fillets": "cod",
+  "white fish": "cod",
+  "haddock": "cod",
+  "tinned tuna": "tuna",
+  "canned tuna": "tuna",
+  "prawn": "prawns",
+  "king prawns": "prawns",
+  "shrimp": "prawns",
+  "tiger prawns": "prawns",
+  "eggs": "egg",
+  "free-range eggs": "egg",
+  "large eggs": "egg",
+  "egg yolks": "egg",
+  "egg whites": "egg",
+  "whole milk": "milk",
+  "semi-skimmed milk": "milk",
+  "full fat milk": "milk",
+  "unsalted butter": "butter",
+  "salted butter": "butter",
+  "cheddar": "cheddar cheese",
+  "cheese": "cheddar cheese",
+  "grated cheese": "cheddar cheese",
+  "mature cheddar": "cheddar cheese",
+  "parmesan cheese": "parmesan",
+  "parmigiano reggiano": "parmesan",
+  "grated parmesan": "parmesan",
+  "mozzarella cheese": "mozzarella",
+  "mozzarella balls": "mozzarella",
+  "feta cheese": "feta",
+  "soft cheese": "cream cheese",
+  "greek yoghurt": "greek yogurt",
+  "natural yogurt": "greek yogurt",
+  "natural yoghurt": "greek yogurt",
+  "plain yogurt": "greek yogurt",
+  "yoghurt": "yogurt",
+  "heavy cream": "double cream",
+  "whipping cream": "double cream",
+  "cream": "double cream",
+  "single cream": "double cream",
+  "soured cream": "sour cream",
+  "creme fraiche": "sour cream",
+  "white rice": "rice",
+  "long grain rice": "rice",
+  "basmati rice": "rice",
+  "jasmine rice": "rice",
+  "risotto rice": "rice",
+  "arborio rice": "rice",
+  "spaghetti": "pasta",
+  "penne": "pasta",
+  "penne rigate": "pasta",
+  "fusilli": "pasta",
+  "linguine": "pasta",
+  "tagliatelle": "pasta",
+  "macaroni": "pasta",
+  "lasagne sheets": "pasta",
+  "farfalle": "pasta",
+  "rigatoni": "pasta",
+  "noodles": "egg noodles",
+  "flour": "plain flour",
+  "all purpose flour": "plain flour",
+  "self-raising flour": "plain flour",
+  "self raising flour": "plain flour",
+  "white bread": "bread",
+  "bread slices": "bread",
+  "panko breadcrumbs": "breadcrumbs",
+  "rolled oats": "oats",
+  "porridge oats": "oats",
+  "tortillas": "flour tortillas",
+  "tortilla wraps": "flour tortillas",
+  "wraps": "flour tortillas",
+  "cornstarch": "cornflour",
+  "corn starch": "cornflour",
+  "potatoes": "potato",
+  "floury potatoes": "potato",
+  "new potatoes": "potato",
+  "baby potatoes": "potato",
+  "king edward potatoes": "potato",
+  "maris piper potatoes": "potato",
+  "sweet potatoes": "sweet potato",
+  "onions": "onion",
+  "red onion": "onion",
+  "red onions": "onion",
+  "white onion": "onion",
+  "brown onion": "onion",
+  "shallots": "onion",
+  "shallot": "onion",
+  "spring onion": "spring onions",
+  "scallions": "spring onions",
+  "green onions": "spring onions",
+  "garlic clove": "garlic",
+  "garlic cloves": "garlic",
+  "cloves garlic": "garlic",
+  "fresh ginger": "ginger",
+  "root ginger": "ginger",
+  "ginger root": "ginger",
+  "carrots": "carrot",
+  "celery sticks": "celery",
+  "tomatoes": "tomato",
+  "cherry tomatoes": "tomato",
+  "plum tomatoes": "tomato",
+  "vine tomatoes": "tomato",
+  "tinned tomatoes": "chopped tomatoes",
+  "canned tomatoes": "chopped tomatoes",
+  "plum tomatoes tinned": "chopped tomatoes",
+  "tomato paste": "tomato puree",
+  "tomato sauce": "passata",
+  "baby spinach": "spinach",
+  "fresh spinach": "spinach",
+  "tenderstem broccoli": "broccoli",
+  "frozen peas": "peas",
+  "garden peas": "peas",
+  "mushroom": "mushrooms",
+  "button mushrooms": "mushrooms",
+  "chestnut mushrooms": "mushrooms",
+  "red peppers": "red pepper",
+  "bell pepper": "red pepper",
+  "bell peppers": "red pepper",
+  "yellow pepper": "red pepper",
+  "peppers": "red pepper",
+  "red bell pepper": "red pepper",
+  "green peppers": "green pepper",
+  "green bell pepper": "green pepper",
+  "courgettes": "courgette",
+  "zucchini": "courgette",
+  "aubergines": "aubergine",
+  "eggplant": "aubergine",
+  "white cabbage": "cabbage",
+  "savoy cabbage": "cabbage",
+  "romaine lettuce": "lettuce",
+  "little gem lettuce": "lettuce",
+  "avocados": "avocado",
+  "leeks": "leek",
+  "red chilli": "chilli",
+  "green chilli": "chilli",
+  "chillies": "chilli",
+  "chili": "chilli",
+  "red chili": "chilli",
+  "corn": "sweetcorn",
+  "sweet corn": "sweetcorn",
+  "french beans": "green beans",
+  "lemons": "lemon",
+  "limes": "lime",
+  "bananas": "banana",
+  "apples": "apple",
+  "bramley apples": "apple",
+  "oranges": "orange",
+  "strawberry": "strawberries",
+  "sultanas": "raisins",
+  "chick peas": "chickpeas",
+  "garbanzo beans": "chickpeas",
+  "red kidney beans": "kidney beans",
+  "red lentils": "lentils",
+  "green lentils": "lentils",
+  "puy lentils": "lentils",
+  "firm tofu": "tofu",
+  "flaked almonds": "almonds",
+  "ground almonds": "almonds",
+  "cashews": "cashew nuts",
+  "extra virgin olive oil": "olive oil",
+  "sunflower oil": "vegetable oil",
+  "rapeseed oil": "vegetable oil",
+  "canola oil": "vegetable oil",
+  "oil": "vegetable oil",
+  "dark soy sauce": "soy sauce",
+  "light soy sauce": "soy sauce",
+  "caster sugar": "sugar",
+  "granulated sugar": "sugar",
+  "white sugar": "sugar",
+  "icing sugar": "sugar",
+  "light brown sugar": "brown sugar",
+  "dark brown sugar": "brown sugar",
+  "muscovado sugar": "brown sugar",
+  "chocolate": "dark chocolate",
+  "plain chocolate": "dark chocolate",
+  "cocoa powder": "cocoa",
+  "dijon mustard": "mustard",
+  "english mustard": "mustard",
+  "wholegrain mustard": "mustard",
+  "tomato ketchup": "ketchup",
+  "mayo": "mayonnaise",
+  "white wine vinegar": "vinegar",
+  "red wine vinegar": "vinegar",
+  "cider vinegar": "vinegar",
+  "chicken broth": "chicken stock",
+  "vegetable broth": "vegetable stock",
+  "stock": "vegetable stock",
+  "beef broth": "beef stock",
+  "chicken stock cube": "stock cube",
+  "vegetable stock cube": "stock cube",
+  "beef stock cube": "stock cube",
+  "fresh basil": "basil",
+  "basil leaves": "basil",
+  "fresh parsley": "parsley",
+  "flat leaf parsley": "parsley",
+  "chopped parsley": "parsley",
+  "fresh coriander": "coriander",
+  "coriander leaves": "coriander",
+  "cilantro": "coriander",
+  "ground cumin": "cumin",
+  "cumin seeds": "cumin",
+  "smoked paprika": "paprika",
+  "sweet paprika": "paprika",
+  "dried oregano": "dried basil",
+  "oregano": "dried basil",
+  "dried herbs": "dried basil",
+  "mixed herbs": "dried basil",
+  "thyme": "dried basil",
+  "dried thyme": "dried basil",
+  "pepper": "black pepper",
+  "ground black pepper": "black pepper",
+  "sea salt": "salt",
+  "table salt": "salt",
+  "cold water": "water",
+  "boiling water": "water",
+  "hot water": "water",
+  "ice": "water"
+ }
+}
