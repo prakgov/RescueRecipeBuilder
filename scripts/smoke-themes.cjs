@@ -100,6 +100,15 @@ function contrast(a, b) {
     });
   }
 
+  await check('And the guide accordion arrows use the app colours, not Bootstrap blue', async () => {
+    await page.goto(`${BASE}#/guide#account`);
+    await page.locator('#account .accordion-collapse.show').waitFor();
+    const strokes = await page.evaluate(() =>
+      [...document.querySelectorAll('.accordion-button')].map((b) => getComputedStyle(b, '::after').backgroundImage),
+    );
+    assert.ok(strokes.every((bg) => !/6ea8fe|052c65/i.test(bg)), 'an accordion arrow is still blue');
+  });
+
   await check('When I choose Light, Then the app turns light and stays light after a reload', async () => {
     await page.goto(BASE);
     await choose('Light');
