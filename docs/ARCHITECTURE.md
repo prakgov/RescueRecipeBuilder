@@ -40,6 +40,7 @@ FridgeSaver is a static React app. Everything runs in the browser: there is no s
 | Home and help pages | `src/pages/HomePage.jsx`, `GuidePage.jsx`, `FeedbackPage.jsx` | Feature introduction, guide book, feedback form (lazy-loaded) |
 | Content | `src/content/menu.js`, `features.js`, `guide.js` | The menu (drives the navbar), home-page features and guide text as plain data, so tests can check every menu screen has a guide section |
 | Feedback | `src/lib/feedback.js` | Validates the form and builds a `mailto:` link; only whitelisted technical details, never account data |
+| Theme | `src/lib/theme.js`, `src/context/ThemeContext.jsx`, `src/components/ThemeSwitcher.jsx`, inline script in `index.html` | Light/dark/system choice saved as `fs-theme`, applied as `data-bs-theme` before first paint; chart colours per theme |
 | Recipe modal | `src/components/RecipeModal.jsx`, `InstructionChecklist.jsx` | Used/missing ingredients, step checklist, "I cooked this" |
 | State | `src/context/FridgeContext.jsx` | Fridge items and cooking log, saved to `localStorage` |
 | TheMealDB client | `src/api/mealdb.js` | API calls, 24-hour response cache, offline sample fallback |
@@ -95,6 +96,7 @@ sequenceDiagram
 | `fs-fridge` | `[{ id, name, expiry: "yyyy-MM-dd" \| "", addedAt }]` | `FridgeContext` |
 | `fs-log` | `[{ id, date, mealId, mealName, thumb, items: [{ name, status }] }]` | `FridgeContext` |
 | `fs-cache:<path>` | `{ t: timestamp, v: response }` | `mealdb.js` (24-hour cache) |
+| `fs-theme` | `"light"` \| `"dark"` (absent means follow the device) | `ThemeContext` |
 
 ### Build and deployment
 
@@ -144,3 +146,4 @@ See [DESIGN.md](DESIGN.md) for the components, sync sequence (including offline 
 - 2026-11-05: moved the full planned design to [DESIGN.md](DESIGN.md); kept a short overview here.
 - 2026-12-21: diet planning, camera calorie counter and on-device accounts are being built on `feat/diet-planner`; see [DESIGN-DIET.md](DESIGN-DIET.md#implementation-status).
 - 2026-12-21: added the home page, guide book and feedback form; the navbar is now built from `src/content/menu.js`.
+- 2026-12-21: added light and dark colour themes.

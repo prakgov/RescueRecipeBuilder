@@ -108,6 +108,12 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 |---|---|---|
 | ![Home page with the three features](docs/images/home/home.png) | ![Guide book open at the diet planner](docs/images/home/guide.png) | ![Feedback form with a drafted email](docs/images/home/feedback.png) |
 
+**Light and dark themes.** The 🌙/☀️ menu in the navbar switches between *Light*, *Dark* and *Same as device* (the default). The choice is remembered on this device. A small script in `index.html` applies it before the first paint, so dark mode doesn't flash white. Colours use Bootstrap's `data-bs-theme` plus a few tokens in `src/index.css`. Chart colours come from `src/lib/theme.js` and are checked for WCAG contrast in both themes.
+
+| Dark | Light |
+|---|---|
+| ![Saved from Waste in dark mode](docs/images/theme/dark-saved.png) | ![Saved from Waste in light mode](docs/images/theme/light-saved.png) |
+
 ## Notes
 
 - No CO₂ or money-saved claims are made. The app only counts ingredients you actually used.
@@ -131,7 +137,7 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 |---|---|
 | ![My Plan with targets](docs/images/diet/02-plan.png) | ![Photo estimate with the plate outlined](docs/images/diet/03-snap-meal.png) |
 
-**How it's tested.** Behaviour is written as Gherkin scenarios in [`features/`](features) and run by a small runner on Vitest ([`features/support/gherkin.js`](features/support/gherkin.js)). [`scripts/smoke-diet.cjs`](scripts/smoke-diet.cjs), [`smoke-recovery.cjs`](scripts/smoke-recovery.cjs) and [`smoke-home.cjs`](scripts/smoke-home.cjs) walk the flows in a real browser, and [`scripts/verify-opencv.cjs`](scripts/verify-opencv.cjs) checks the vision step on a synthetic photo.
+**How it's tested.** Behaviour is written as Gherkin scenarios in [`features/`](features) and run by a small runner on Vitest ([`features/support/gherkin.js`](features/support/gherkin.js)). [`scripts/smoke-diet.cjs`](scripts/smoke-diet.cjs), [`smoke-recovery.cjs`](scripts/smoke-recovery.cjs) [`smoke-home.cjs`](scripts/smoke-home.cjs) and [`smoke-themes.cjs`](scripts/smoke-themes.cjs) walk the flows in a real browser, and [`scripts/verify-opencv.cjs`](scripts/verify-opencv.cjs) checks the vision step on a synthetic photo.
 
 **Known limits.** TheMealDB has no serving counts, so recipes are assumed to serve 4. Pale food on a white plate is hard to separate by colour; you can correct the grams. Accounts are per device; a forgotten password needs one of the account's recovery codes.
 

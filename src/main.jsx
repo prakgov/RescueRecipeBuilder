@@ -6,16 +6,19 @@ import './index.css';
 import App from './App.jsx';
 import { FridgeProvider } from './context/FridgeContext.jsx';
 import { AccountProvider } from './context/AccountContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 
 // HashRouter so deep links work on GitHub Pages (no server-side rewrites).
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <HashRouter>
-      <FridgeProvider>
-        <AccountProvider>
-          <App />
-        </AccountProvider>
-      </FridgeProvider>
-    </HashRouter>
+    <ThemeProvider>
+      <HashRouter>
+        <FridgeProvider>
+          <AccountProvider>
+            <App />
+          </AccountProvider>
+        </FridgeProvider>
+      </HashRouter>
+    </ThemeProvider>
   </StrictMode>,
 );

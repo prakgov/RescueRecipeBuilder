@@ -19,6 +19,7 @@ import { useFridge } from './context/FridgeContext.jsx';
 import { useAccount } from './context/AccountContext.jsx';
 import RecoveryCodesModal from './components/RecoveryCodesModal.jsx';
 import { MENU } from './content/menu.js';
+import ThemeSwitcher from './components/ThemeSwitcher.jsx';
 
 export default function App() {
   const [offline, setOffline] = useState(apiState.offline);
@@ -40,7 +41,7 @@ export default function App() {
   return (
     // Full-height flex column so the footer sits at the bottom even on short pages.
     <div className="d-flex flex-column min-vh-100">
-      <Navbar bg="success" variant="dark" expand="sm" collapseOnSelect className="mb-4">
+      <Navbar data-bs-theme="dark" expand="md" collapseOnSelect className="mb-4 app-navbar">
         <Container>
           <Navbar.Brand as={NavLink} to="/" end>
             🥕 FridgeSaver
@@ -63,6 +64,7 @@ export default function App() {
                   </Nav.Link>
                 ),
               )}
+              <ThemeSwitcher />
             </Nav>
           </Navbar.Collapse>
         </Container>
@@ -95,7 +97,7 @@ export default function App() {
         </Suspense>
       </Container>
       {/* AGPL-3.0 §13: users of a network-served app must be offered the source, hence the link. */}
-      <footer className="border-top py-3 text-center text-muted small">
+      <footer className="border-top py-3 text-center text-body-secondary small">
         <Container>
           © 2026 Prakirth Govardhanam ·{' '}
           Licensed under{' '}
