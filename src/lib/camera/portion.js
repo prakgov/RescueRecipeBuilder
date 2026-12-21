@@ -55,7 +55,8 @@ export function estimatePortion({ plateDiameterCm, plate, foodAreaPx, foodKey },
   const plateAreaCm2 = Math.PI * (plateDiameterCm / 2) ** 2;
   if (areaCm2 > plateAreaCm2) throw new PortionError('check-outline');
 
-  const { depthCm, density } = shapeFor(foodKey);
+  // The user's own foods say how they sit on a plate; built-in ones go by name.
+  const { depthCm, density } = SHAPES[food.shape] ?? shapeFor(foodKey);
   const estimate = areaCm2 * depthCm * density;
   const grams = {
     estimate: Math.round(estimate),

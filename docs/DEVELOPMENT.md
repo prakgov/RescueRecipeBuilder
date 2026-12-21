@@ -84,6 +84,7 @@ New features are built red → green: write the scenarios, watch them fail, then
 
 ```bash
 npm run build && npx vite preview --port 4173 &
+BASE_URL=http://localhost:4173/ node scripts/smoke-custom-foods.cjs [opencv.js] shots/   # your own foods
 BASE_URL=http://localhost:4173/ node scripts/smoke-home.cjs     shots/   # home, guide, feedback
 BASE_URL=http://localhost:4173/ node scripts/smoke-themes.cjs   shots/   # light/dark, no flash, contrast
 BASE_URL=http://localhost:4173/ node scripts/smoke-recovery.cjs shots/   # recovery codes

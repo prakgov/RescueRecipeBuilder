@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { createLocalAccountStore } from '../lib/accounts/localAccountStore.js';
 import { createIndexedDbKeyVault } from '../lib/accounts/keyVault.js';
 import * as rules from '../lib/accounts/accountData.js';
+import * as foods from '../lib/nutrition/customFoods.js';
 
 const AccountContext = createContext(null);
 
@@ -17,6 +18,12 @@ export const ACCOUNT_MESSAGES = {
   'invalid-weight': 'Enter a weight between 20 and 400 kg.',
   'signed-out': 'You’ve been signed out. Sign in again to save.',
   'invalid-recovery': 'That name and recovery code don’t match an account on this device. Each code works once.',
+  'food-name-required': 'Give the food a name.',
+  'food-name-too-long': `Keep the name under ${foods.MAX_NAME} characters.`,
+  'food-exists': 'There’s already a food with that name. Pick it from the list, or use a different name.',
+  'invalid-kcal': `Calories per 100 g should be between 0 and ${foods.MAX_KCAL}.`,
+  'invalid-macros': 'Protein, fat and carbs are grams per 100 g, so each is 0–100 and together at most 100.',
+  'invalid-shape': 'Choose how the food sits on a plate.',
 };
 
 export function accountMessage(error) {
@@ -199,6 +206,10 @@ export function AccountProvider({ children, store: injected }) {
       addWeighIn: (w) => update((d) => rules.addWeighIn(d, w)),
       addDiaryEntry: (e) => update((d) => rules.addDiaryEntry(d, e)),
       removeDiaryEntry: (id) => update((d) => rules.removeDiaryEntry(d, id)),
+      customFoods: data?.customFoods ?? [],
+      addCustomFood: (food) => update((d) => foods.addCustomFood(d, food)),
+      updateCustomFood: (id, food) => update((d) => foods.updateCustomFood(d, id, food)),
+      removeCustomFood: (id) => update((d) => foods.removeCustomFood(d, id)),
     };
   }, [busy, restoring, rememberedUntil, setRemember, session, create, signIn, signOut, remove, update, recover, regenerateCodes, dismissCodes]);
 

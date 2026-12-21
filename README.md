@@ -12,7 +12,7 @@ FridgeSaver is a free, open-source web app with three parts:
 |---|---|
 | 🥕 **Recipe builder** | Add what's in your fridge with use-by dates. Get recipes that use the most of it, soonest-to-expire first, and see how much food you've saved from the bin. |
 | 💪 **Diet planner** | Daily calorie and protein targets for losing fat while keeping or building muscle, with built-in safety limits, recipes ranked for your plan, and a weight trend. |
-| 📷 **Calorie counter** | A food diary you fill by typing, from a recipe, by scanning a barcode, or from a photo of your plate (on-device computer vision). |
+| 📷 **Calorie counter** | A food diary you fill by typing, from a recipe, by scanning a barcode, or from a photo of your plate (on-device computer vision). Add your own foods when one isn't listed. |
 
 Also included: an encrypted **on-device account** with **offline recovery codes**, a **guide book**, a **feedback form**, and **light and dark themes**.
 
@@ -33,7 +33,7 @@ No installation is needed: open the [live app](https://prakgov.github.io/RescueR
 
 1. **Cook from your fridge.** Open **My Fridge**, add ingredients and their use-by dates, then open **Recipe Matches**. Pick a recipe, tick off the steps as you cook, and press **I cooked this** to log it under **Saved from Waste**.
 2. **Plan your diet.** Open **Account**, create an account and **save your 8 recovery codes** somewhere safe. Turn on *Store my health data*, then fill in **Diet → My Plan**.
-3. **Count calories.** In **Diet → Food Diary**, add food by name and grams, or use **Snap a meal** (photo) or **Scan a barcode**. Weigh in under **Progress**; after two weeks the app may suggest adjusting your plan.
+3. **Count calories.** In **Diet → Food Diary**, add food by name and grams, or use **Snap a meal** (photo) or **Scan a barcode**. If a food isn't listed, add it with **Food not listed? Add it** or under **My foods**. Weigh in under **Progress**; after two weeks the app may suggest adjusting your plan.
 4. **Get help.** **Help → Guide book** explains every screen. **Help → Send feedback** drafts an email to us.
 5. **Switch theme.** Use the ☀️/🌙 menu for *Light*, *Dark* or *Same as device*.
 
