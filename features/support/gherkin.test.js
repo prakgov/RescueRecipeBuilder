@@ -50,6 +50,11 @@ Feature: Outline
     expect(f.scenarios[0].steps).toEqual([{ keyword: 'Given', text: 'a' }]);
   });
 
+  it('groups scenarios under a Rule', () => {
+    const f = parseFeature('Feature: X\n  Rule: Safe\n    Some text\n    Scenario: A\n      Given a\n  Rule: Fast\n    Scenario: B\n      Given b');
+    expect(f.scenarios.map((s) => s.name)).toEqual(['Safe › A', 'Fast › B']);
+  });
+
   it('compiles Cucumber expressions', () => {
     const { re, convert } = compilePattern('I weigh {float} kg and am {int} with goal {string}');
     const m = 'I weigh 80.5 kg and am 30 with goal "recomp"'.match(re);

@@ -1,7 +1,7 @@
 /**
  * A small Gherkin runner on top of Vitest.
  *
- * Feature files are plain Gherkin (Feature, Background, Scenario, Scenario
+ * Feature files are plain Gherkin (Feature, Rule, Background, Scenario, Scenario
  * Outline + Examples, Given/When/Then/And/But, data tables), so they can move
  * to a full tool such as Cucumber later without changes.
  *
@@ -24,6 +24,7 @@ export function parseFeature(text) {
   let examplesHeader = null;
   let lastStep = null;
   let description = false; // free text allowed right after a header
+  let rule = ''; // current Rule: name, used as a prefix for its scenarios
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -32,6 +33,11 @@ export function parseFeature(text) {
     if (line.startsWith('Feature:')) {
       feature.name = line.slice(8).trim();
       description = true;
+    } else if (line.startsWith('Rule:')) {
+      rule = line.slice(5).trim();
+      current = null;
+      outline = null;
+      description = true;
     } else if (line.startsWith('Background:')) {
       current = feature.background;
       outline = null;
@@ -39,7 +45,7 @@ export function parseFeature(text) {
     } else if (/^Scenario( Outline| Template)?:/.test(line)) {
       const isOutline = /^Scenario (Outline|Template):/.test(line);
       const name = line.replace(/^Scenario( Outline| Template)?:/, '').trim();
-      const scenario = { name, steps: [], outline: isOutline, examples: [] };
+      const scenario = { name: rule ? `${rule} › ${name}` : name, steps: [], outline: isOutline, examples: [] };
       feature.scenarios.push(scenario);
       current = scenario.steps;
       outline = isOutline ? scenario : null;
