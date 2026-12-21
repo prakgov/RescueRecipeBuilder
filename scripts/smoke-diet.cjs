@@ -52,6 +52,9 @@ async function expectText(page, text, timeout = 15000) {
     await page.locator('#create-password').fill('correct horse');
     await page.locator('#create-confirm').fill('correct horse');
     await page.getByRole('button', { name: 'Create account' }).click();
+    // New accounts are shown their recovery codes once; confirm they're saved.
+    await page.locator('#codes-saved').check();
+    await page.getByRole('button', { name: 'Done' }).click();
     await expectText(page, 'Signed in as');
   });
 
