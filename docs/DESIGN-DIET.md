@@ -32,6 +32,7 @@ tags: [design, hld]
 - [Delivery phases](#delivery-phases)
 - [Risks and open questions](#risks-and-open-questions)
 - [Implementation status](#implementation-status)
+  - [Planned calorie-counter patch](#planned-calorie-counter-patch)
 - [Related](#related)
 - [Changelog](#changelog)
 
@@ -420,6 +421,14 @@ Built and merged into `main` on 2026-12-21, test-first with Gherkin scenarios in
 - **BDD runner:** a small Gherkin runner on Vitest (`features/support/gherkin.js`) instead of a Cucumber package, so no new dependencies were added. UI behaviour is checked by `scripts/smoke-diet.cjs` in headless Chromium (12 Given/When/Then steps).
 - **Servings:** TheMealDB has no serving counts; recipes are assumed to serve 4.
 
+### Planned calorie-counter patch
+
+Designed above but not built yet. Planned as a follow-up patch to the existing calorie counter.
+
+- [ ] **Web Worker:** run the photo analysis off the main thread. Today it runs on the page itself, which can pause the screen while it works.
+- [ ] **Bank-card scale:** use a bank-card-sized reference card when no plate is found. Today the app asks the user to enter the grams.
+- [ ] **Backup barcode decoder (ZXing):** scan in browsers without `BarcodeDetector`. Today the user types the barcode number.
+
 ## Related
 
 - [DESIGN.md](DESIGN.md): full-stack plan (PWA, Azure backend, sync)
@@ -435,4 +444,4 @@ Built and merged into `main` on 2026-12-21, test-first with Gherkin scenarios in
 - 2026-12-21: added your own foods for the photo estimate and the diary
 - 2026-12-21: added password recovery with offline codes
 - 2026-12-21: added "Keep me signed in on this device" for up to a week without use
-- 2026-12-21: marked as built and merged into `main`
+- 2026-12-21: marked as built and merged into `main`; listed the unbuilt camera items as a planned patch

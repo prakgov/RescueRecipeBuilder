@@ -31,6 +31,7 @@ flowchart LR
 
 - A real feedback inbox to replace the placeholder `feedback@example.com`.
 - Syncing the encrypted diet account across devices (it's on-device only today).
+- Calorie-counter patch: photo analysis in a Web Worker, a bank card for scale when no plate is found, and a backup barcode decoder. See [DESIGN-DIET.md → Planned calorie-counter patch](DESIGN-DIET.md#planned-calorie-counter-patch).
 
 ## Key constraints
 
