@@ -49,3 +49,24 @@ export async function decryptJson(key, { iv, data }) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(iv) }, key, fromBase64(data));
   return JSON.parse(dec.decode(plain));
 }
+
+/** Encrypt raw bytes (such as a data key) with an AES-GCM key. */
+export async function encryptBytes(key, bytes) {
+  const iv = randomBytes(12);
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes);
+  return { iv: toBase64(iv), data: toBase64(cipher) };
+}
+
+export async function decryptBytes(key, { iv, data }) {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(iv) }, key, fromBase64(data)));
+}
+
+/** A usable AES-GCM key from 32 raw bytes. */
+export function importDataKey(raw) {
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+
+export async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest('SHA-256', enc.encode(text));
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
