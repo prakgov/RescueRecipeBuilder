@@ -118,6 +118,9 @@ function contrast(a, b) {
     assert.strictEqual(await theme(), 'light');
     const [fg, bg] = await textContrast();
     assert.ok(contrast(fg, bg) >= 7, `contrast ${contrast(fg, bg).toFixed(2)}`);
+    // The navbar sets data-bs-theme="dark" on itself; it must still use the light-theme green.
+    const nav = await page.evaluate(() => getComputedStyle(document.querySelector('.app-navbar')).backgroundColor);
+    assert.strictEqual(nav, 'rgb(25, 135, 84)');
     await shot('light-home');
     await page.goto(`${BASE}#/saved`);
     await page.locator('.recharts-bar-rectangle').first().waitFor();

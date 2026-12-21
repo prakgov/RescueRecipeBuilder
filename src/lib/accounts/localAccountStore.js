@@ -6,6 +6,7 @@
 //   regenerateRecoveryCodes(session)    -> session (with a new set of codes)
 //   recoveryCodeCount(username)         -> number
 //   remove(username, password)
+//   remember(session) / resume() / touch() / signOut()   "keep me signed in"
 // so a cloud backend can replace it later (docs/DESIGN-DIET.md).
 //
 // Keys (version 2): a random 256-bit data key encrypts the account's data.
@@ -17,7 +18,14 @@
 // at their next sign-in.
 //
 // A session is { username, data, newRecoveryCodes? } plus the data key, kept
-// only in memory.
+// in memory.
+//
+// Keep me signed in: the data key is wrapped by a device key, a
+// non-extractable AES-GCM key held in a key vault (IndexedDB in the browser),
+// so no script can read its bytes. localStorage keeps only the username, the
+// wrapped key and when the app was last used. After REMEMBER_IDLE_MS without
+// use, both are deleted and the password is needed again. Signing out,
+// deleting the account or recovering its password forgets the device too.
 
 import { AccountError, emptyAccountData, normalizeAccountData } from './accountData.js';
 import {
@@ -43,6 +51,10 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const DEFAULT_RECOVERY_ITERATIONS = 100_000;
 
 const KEY = Symbol('key');
+const REMEMBERED = 'fs-remembered';
+const DEVICE_KEY = 'fs-device-key';
+/** A remembered sign-in ends after a week without using the app. */
+export const REMEMBER_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function normalizeUsername(name) {
   return String(name ?? '').trim().toLowerCase();
@@ -54,6 +66,9 @@ export function createLocalAccountStore({
   storage = globalThis.localStorage,
   iterations = DEFAULT_ITERATIONS,
   recoveryIterations = DEFAULT_RECOVERY_ITERATIONS,
+  vault = null,
+  now = () => Date.now(),
+  maxIdleMs = REMEMBER_IDLE_MS,
 } = {}) {
   const read = (username) => {
     const raw = storage.getItem(PREFIX + username);
@@ -85,6 +100,28 @@ export function createLocalAccountStore({
     if (newRecoveryCodes) s.newRecoveryCodes = newRecoveryCodes;
     return s;
   }
+
+  // --- Keep me signed in -------------------------------------------------
+
+  const readRemembered = () => {
+    try {
+      return JSON.parse(storage.getItem(REMEMBERED) ?? 'null');
+    } catch {
+      return null;
+    }
+  };
+
+  async function forgetDevice() {
+    storage.removeItem(REMEMBERED);
+    await vault?.delete(DEVICE_KEY).catch(() => {});
+  }
+
+  /** Forget the device if it remembers this account. */
+  async function forgetIfRemembered(username) {
+    if (readRemembered()?.username === username) await forgetDevice();
+  }
+
+  // ------------------------------------------------------------------------
 
   function checkPassword(password) {
     if (String(password ?? '').length < MIN_PASSWORD_LENGTH) throw new AccountError('weak-password');
@@ -193,6 +230,7 @@ export function createLocalAccountStore({
         recovery: record.recovery.filter((s) => s.id !== id).concat(replacement.slots),
       };
       write(username, updated);
+      await forgetIfRemembered(username);
       const data = normalizeAccountData(await decryptJson(await importDataKey(rawKey), record));
       return session(username, rawKey, data, replacement.codes);
     },
@@ -210,6 +248,66 @@ export function createLocalAccountStore({
       const username = normalizeUsername(name);
       await unlock(username, password);
       storage.removeItem(PREFIX + username);
+      await forgetIfRemembered(username);
     },
+
+    /** Keep this session signed in on this device. Resolves false if the browser can't hold the key. */
+    async remember(current) {
+      const keys = current?.[KEY];
+      if (!keys) throw new AccountError('signed-out');
+      if (!vault) return false;
+      try {
+        const deviceKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        await vault.set(DEVICE_KEY, deviceKey);
+        const wrapped = await encryptBytes(deviceKey, keys.rawKey);
+        storage.setItem(REMEMBERED, JSON.stringify({ username: current.username, wrapped, lastActive: now() }));
+        return true;
+      } catch {
+        await forgetDevice();
+        return false;
+      }
+    },
+
+    /**
+     * Open the remembered session, if there is one and it was used within
+     * maxIdleMs. Resolves { session } or { session: null, reason } where
+     * reason is 'none', 'expired' or 'unavailable'.
+     */
+    async resume() {
+      const saved = readRemembered();
+      if (!saved) return { session: null, reason: 'none' };
+      if (!(now() - saved.lastActive <= maxIdleMs)) {
+        await forgetDevice();
+        return { session: null, reason: 'expired' };
+      }
+      try {
+        const deviceKey = await vault?.get(DEVICE_KEY);
+        const record = read(saved.username);
+        if (!deviceKey || record?.version !== 2) throw new Error('missing');
+        const rawKey = await decryptBytes(deviceKey, saved.wrapped);
+        const data = normalizeAccountData(await decryptJson(await importDataKey(rawKey), record));
+        storage.setItem(REMEMBERED, JSON.stringify({ ...saved, lastActive: now() }));
+        return { session: await session(saved.username, rawKey, data) };
+      } catch {
+        await forgetDevice();
+        return { session: null, reason: 'unavailable' };
+      }
+    },
+
+    /** Record that the app is being used, which pushes back the automatic sign-out. */
+    async touch() {
+      const saved = readRemembered();
+      if (saved && now() - saved.lastActive <= maxIdleMs) {
+        storage.setItem(REMEMBERED, JSON.stringify({ ...saved, lastActive: now() }));
+      }
+    },
+
+    /** When the remembered sign-in will end if the app isn't used, or null. */
+    rememberedUntil() {
+      const saved = readRemembered();
+      return saved ? saved.lastActive + maxIdleMs : null;
+    },
+
+    signOut: forgetDevice,
   };
 }

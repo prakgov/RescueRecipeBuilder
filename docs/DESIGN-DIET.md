@@ -23,6 +23,7 @@ tags: [design, hld]
 - [Camera calorie counter](#camera-calorie-counter)
 - [Accounts and permission preferences](#accounts-and-permission-preferences)
   - [Password recovery](#password-recovery)
+  - [Keep me signed in](#keep-me-signed-in)
 - [Key interactions](#key-interactions)
 - [Interfaces and data](#interfaces-and-data)
 - [Safety, privacy and licensing](#safety-privacy-and-licensing)
@@ -192,7 +193,7 @@ Added after approval (2026-12-20): users create an account to save their plan an
 | Create account | Display name, email (used only as the sign-in name) and a password of at least 8 characters |
 | Password check | PBKDF2-SHA-256 with a random salt (Web Crypto API); only the salt and a verifier are stored, never the password |
 | Data protection | Each account's data (profile, plan, diary, weigh-ins, permission preferences) is encrypted with AES-GCM using a random data key. The data key is stored only in encrypted ("wrapped") copies: one by a key derived from the password, one by each recovery code. Another person using the same browser can't read it |
-| Session | The key stays in memory for the open tab; signing out or closing the tab locks the data again |
+| Session | The key stays in memory for the open tab. With "Keep me signed in" (on by default) the device reopens it until the user signs out or a week passes without use; see [Keep me signed in](#keep-me-signed-in). Otherwise closing the tab locks the data again |
 | Forgotten password | Recover with one of 8 offline recovery codes and set a new password; see [Password recovery](#password-recovery) |
 
 ### Password recovery
@@ -219,6 +220,30 @@ flowchart LR
   K1 -->|unwraps| DK
   K8 -->|unwraps| DK
   DK -->|AES-GCM| D[Plan, diary, weigh-ins, preferences]
+```
+
+### Keep me signed in
+
+Added 2026-12-21 ([issue #23](https://github.com/prakgov/RescueRecipeBuilder/issues/23)).
+
+| Part | How |
+|---|---|
+| Choice | "Keep me signed in on this device" on sign-in and account creation, ticked by default with a note to untick it on shared devices; a switch in Account turns it on or off later |
+| Device key | A random AES-GCM key made with `extractable: false` and kept in IndexedDB (`fridgesaver-keys`). The browser can use it, but no script can read its bytes, so it can't be copied out of the page |
+| Stored in `localStorage` | `fs-remembered`: the account name, the data key wrapped by the device key, and when the app was last used. No password, no readable data key |
+| Reopening | On start, the device key unwraps the data key and the account opens without the password |
+| Activity | Opening the app, clicks and key presses (recorded at most once a minute) move "last used" forward |
+| Expiry | After **7 days** without use, the remembered sign-in is deleted (both the `localStorage` entry and the device key) and the user is told why. A tab left open for a week signs out when the user comes back to it |
+| Forgetting | Signing out, turning the switch off, deleting the account, or recovering its password on this device |
+| Fallback | Without IndexedDB (some private windows) the app says it can't keep the user signed in and works as before |
+| Trade-off | Anyone who can open this browser profile within the week can open the account, as with any "remember me". That is why it can be turned off and why shared devices should untick it |
+
+```mermaid
+flowchart LR
+  DEV[Device key<br/>non-extractable, IndexedDB] -->|unwraps| W[Wrapped data key<br/>localStorage, with last-used time]
+  W --> DK[(Data key)]
+  DK -->|AES-GCM| D[Account data]
+  T{{Unused for 7 days?<br/>Signed out? Password recovered?}} -.->|yes: delete both| DEV
 ```
 
 **Permission preferences saved with the account**
@@ -383,3 +408,4 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 - 2026-12-20: approved; added accounts that save the diet plan, progress and permission preferences
 - 2026-12-21: built on `feat/diet-planner`; added implementation status and the differences from this design
 - 2026-12-21: added password recovery with offline codes
+- 2026-12-21: added "Keep me signed in on this device" for up to a week without use

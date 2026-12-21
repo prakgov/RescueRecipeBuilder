@@ -66,6 +66,7 @@ No API keys or environment variables are needed. The `dist/` folder can be hoste
 
 - There is **no server of our own**. Your data stays in your browser.
 - Account data (plan, diary, weigh-ins, permission choices) is **encrypted** on your device. Only your password or a recovery code can unlock it, so if you lose both, the data can't be recovered.
+- *Keep me signed in* (on by default) keeps you signed in until you sign out or don't use the app for a week. Untick it on a shared device.
 - Health data is stored only if you agree. Photos are analysed on your device and never uploaded.
 - The app contacts TheMealDB for recipes, and Open Food Facts for barcodes **only if you allow it**. Feedback is sent by you, from your own mail app.
 

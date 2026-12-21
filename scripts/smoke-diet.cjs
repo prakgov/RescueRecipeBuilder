@@ -165,7 +165,15 @@ async function expectText(page, text, timeout = 15000) {
     }
   });
 
-  await check('When I reload, sign back in and open My Plan, Then my plan is still there', async () => {
+  await check('When I reload, Then I am still signed in (kept by default) and my plan is there', async () => {
+    await page.reload();
+    await go('plan');
+    await expectText(page, '2350');
+  });
+
+  await check('When I sign out, reload, sign back in and open My Plan, Then my plan is still there', async () => {
+    await go('account');
+    await page.getByRole('button', { name: 'Sign out' }).click();
     await page.reload();
     await go('account');
     await page.locator('#signin-name').fill('alex');

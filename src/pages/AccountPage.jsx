@@ -9,6 +9,7 @@ function CredentialsForm({ mode, onSubmit, busy }) {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [remember, setRemember] = useState(true);
   const creating = mode === 'create';
   const mismatch = creating && confirm && confirm !== password;
 
@@ -16,7 +17,7 @@ function CredentialsForm({ mode, onSubmit, busy }) {
     <Form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!mismatch) onSubmit(name, password);
+        if (!mismatch) onSubmit(name, password, { remember });
       }}
     >
       <Form.Group className="mb-3" controlId={`${mode}-name`}>
@@ -49,6 +50,15 @@ function CredentialsForm({ mode, onSubmit, busy }) {
           <Form.Control.Feedback type="invalid">The passwords don’t match.</Form.Control.Feedback>
         </Form.Group>
       )}
+      <Form.Group className="mb-3" controlId={`${mode}-remember`}>
+        <Form.Check
+          className="remember-me"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+          label="Keep me signed in on this device"
+        />
+        <Form.Text>Until you sign out or don’t use FridgeSaver for a week. Untick this on a shared device.</Form.Text>
+      </Form.Group>
       <Button type="submit" variant="success" disabled={busy}>
         {busy && <Spinner size="sm" className="me-2" />}
         {creating ? 'Create account' : 'Sign in'}
@@ -159,7 +169,8 @@ function SignedOut() {
           <strong>Your account stays on this device.</strong> Your plan, diary, weigh-ins and permission choices are
           encrypted. When you create the account you get 8 one-time recovery codes: keep them offline, and if you forget
           your password, a code lets you set a new one. Without your password or a code, the data can’t be recovered.
-          Signing out or closing the tab locks it again.
+          If you choose to stay signed in, the device remembers you until you sign out or a week passes without using
+          the app; otherwise closing the tab locks your data again.
         </Alert>
       </Col>
     </Row>
@@ -335,13 +346,38 @@ function DeleteAccount() {
   );
 }
 
+function RememberSwitch() {
+  const { rememberedUntil, setRemember } = useAccount();
+  const until = rememberedUntil ? new Date(rememberedUntil).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
+  return (
+    <div className="mt-2">
+      <Form.Check
+        type="switch"
+        id="remember-switch"
+        checked={Boolean(rememberedUntil)}
+        onChange={(e) => safely(() => setRemember(e.target.checked), e.target.checked ? 'This device will keep you signed in' : 'This device won’t keep you signed in')}
+        label="Keep me signed in on this device"
+      />
+      <div className="small text-body-secondary ms-4 ps-2">
+        {until
+          ? `Using the app keeps you signed in. If you don’t use it until ${until}, you’ll be signed out.`
+          : 'Off: closing or reloading the tab signs you out.'}
+      </div>
+    </div>
+  );
+}
+
 export default function AccountPage() {
-  const { signedIn, username, signOut } = useAccount();
+  const { signedIn, username, signOut, restoring } = useAccount();
 
   return (
     <>
       <h2 className="h4 mb-3">Account</h2>
-      {!signedIn ? (
+      {restoring ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" variant="success" role="status" aria-label="Opening your account" />
+        </div>
+      ) : !signedIn ? (
         <SignedOut />
       ) : (
         <Row className="justify-content-center">
@@ -355,6 +391,7 @@ export default function AccountPage() {
                   Sign out
                 </Button>
               </div>
+              <RememberSwitch />
             </Card>
             <Permissions />
             <RecoveryCodesCard />

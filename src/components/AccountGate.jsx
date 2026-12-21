@@ -1,10 +1,17 @@
 import { Link } from 'react-router-dom';
-import { Button, Card } from 'react-bootstrap';
+import { Button, Card, Spinner } from 'react-bootstrap';
 import { useAccount } from '../context/AccountContext.jsx';
 
 /** Shows its children only when signed in (and, if asked, with health data consent). */
 export default function AccountGate({ children, needsHealthConsent = false, what = 'this' }) {
-  const { signedIn, preferences } = useAccount();
+  const { signedIn, preferences, restoring } = useAccount();
+  if (restoring) {
+    return (
+      <div className="text-center py-5">
+        <Spinner animation="border" variant="success" role="status" aria-label="Opening your account" />
+      </div>
+    );
+  }
   if (!signedIn) {
     return (
       <Card body className="text-center">
