@@ -2,13 +2,13 @@
 type: hld
 project: FridgeSaver
 feature: diet-plan-calorie-vision
-status: in-progress
+status: implemented
 date: 2026-12-20
 tags: [design, hld]
 ---
 # HLD: Diet planning, diet recipes and camera calorie counter
 
-> **Being built on the `feat/diet-planner` branch** ([issue #12](https://github.com/prakgov/RescueRecipeBuilder/issues/12)). See [Implementation status](#implementation-status) for what's done and where the build differs from this design. This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
+> **Built and merged into `main`** on 2026-12-21 ([PR #13](https://github.com/prakgov/RescueRecipeBuilder/pull/13)), except the AI food classifier and the accuracy study on real meals. See [Implementation status](#implementation-status) for what's done and where the build differs from this design. This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
 >
 > FridgeSaver gives general nutrition estimates, not medical advice. The safety rules in this design are part of the feature, not an add-on.
 
@@ -396,7 +396,7 @@ The PWA phase from [DESIGN.md](DESIGN.md) is recommended before D, so OpenCV.js 
 
 ## Implementation status
 
-Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in `features/`.
+Built and merged into `main` on 2026-12-21, test-first with Gherkin scenarios in `features/`: the diet planner, camera counter and accounts in [PR #13](https://github.com/prakgov/RescueRecipeBuilder/pull/13), password recovery in [PR #17](https://github.com/prakgov/RescueRecipeBuilder/pull/17), "Keep me signed in" in [PR #25](https://github.com/prakgov/RescueRecipeBuilder/pull/25) and your own foods in [PR #26](https://github.com/prakgov/RescueRecipeBuilder/pull/26).
 
 | Area | Status | Where |
 |---|---|---|
@@ -435,3 +435,4 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 - 2026-12-21: added your own foods for the photo estimate and the diary
 - 2026-12-21: added password recovery with offline codes
 - 2026-12-21: added "Keep me signed in on this device" for up to a week without use
+- 2026-12-21: marked as built and merged into `main`
