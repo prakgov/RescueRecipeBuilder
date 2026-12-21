@@ -1,7 +1,9 @@
 /* Colour tokens. Bootstrap's data-bs-theme switches its own colours; these
    cover the app's custom pieces. Charts take theirs from src/lib/theme.js. */
+/* Scoped to :root because the navbar sets data-bs-theme="dark" on itself
+   (for white text) and must not pick up the dark page colours. */
 :root,
-[data-bs-theme='light'] {
+:root[data-bs-theme='light'] {
   --fs-page-bg: #f6f8f5;
   --fs-nav-bg: #198754;
   --fs-tint-bg: #e5efe3;
@@ -9,7 +11,7 @@
   --fs-shadow: rgba(0, 0, 0, 0.08);
 }
 
-[data-bs-theme='dark'] {
+:root[data-bs-theme='dark'] {
   --fs-page-bg: #151a17;
   --fs-nav-bg: #14532d;
   --fs-tint-bg: #22332a;
