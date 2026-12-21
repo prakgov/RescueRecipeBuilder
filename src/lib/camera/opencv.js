@@ -9,9 +9,10 @@ export const OPENCV_URL = 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.1
 let loading = null;
 
 /**
- * Load OpenCV.js once and resolve with the ready `cv` object.
- * The Emscripten module is "thenable" and resolves to itself, so awaiting it
- * never finishes; instead wait until its classes (cv.Mat) exist.
+ * Load OpenCV.js once and resolve with `{ cv }`, the ready module.
+ * The Emscripten module is "thenable" and resolves to itself, so awaiting it,
+ * or resolving a promise with it, loops forever and freezes the page. So this
+ * waits until its classes (cv.Mat) exist and wraps it in a plain object.
  */
 export function loadOpenCv({ url = OPENCV_URL, g = globalThis, timeoutMs = 60_000 } = {}) {
   if (loading) return loading;
@@ -23,7 +24,7 @@ export function loadOpenCv({ url = OPENCV_URL, g = globalThis, timeoutMs = 60_00
     const waitReady = () => {
       const started = Date.now();
       const tick = () => {
-        if (g.cv?.Mat) return resolve(g.cv);
+        if (g.cv?.Mat) return resolve({ cv: g.cv });
         if (Date.now() - started > timeoutMs) return fail('opencv-timeout');
         setTimeout(tick, 50);
       };
@@ -48,7 +49,7 @@ export const COLOUR_THRESHOLD = 30;
  * Find the plate and the food on it.
  * @param cv     the OpenCV.js module
  * @param canvas a canvas holding the photo
- * @returns {{ plate: { majorPx, minorPx, center: {x,y}, angle } | null, foodAreaPx: number, scale: number }}
+ * @returns {{ plate: { majorPx, minorPx, center: {x,y}, widthPx, heightPx, angle } | null, foodAreaPx: number, scale: number }}
  *          sizes are in the original photo's pixels
  */
 export function analyzePlatePhoto(cv, canvas) {
@@ -138,6 +139,9 @@ export function analyzePlatePhoto(cv, canvas) {
         majorPx: best.major / scale,
         minorPx: best.minor / scale,
         center: { x: e.center.x / scale, y: e.center.y / scale },
+        // OpenCV's rotated box: width is the axis at `angle` degrees from x (for drawing)
+        widthPx: e.size.width / scale,
+        heightPx: e.size.height / scale,
         angle: e.angle,
       },
       foodAreaPx: food / (scale * scale),
