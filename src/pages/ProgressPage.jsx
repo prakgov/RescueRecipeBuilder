@@ -6,6 +6,8 @@ import { format, parseISO, subDays } from 'date-fns';
 import AccountGate from '../components/AccountGate.jsx';
 import { safely } from '../components/safely.js';
 import { useAccount } from '../context/AccountContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
+import { chartColors } from '../lib/theme.js';
 import { MIN_DAYS, suggestAdjustment } from '../lib/nutrition/adaptive.js';
 import { dailySummary } from '../lib/nutrition/diary.js';
 
@@ -51,6 +53,7 @@ function WeighIn() {
 }
 
 function Progress() {
+  const colors = chartColors(useTheme().theme);
   const { data, updatePlan } = useAccount();
   const plan = data.plan;
   const suggestion = useMemo(() => (plan ? suggestAdjustment(data.weighIns, plan) : null), [data.weighIns, plan]);
@@ -97,11 +100,11 @@ function Progress() {
               <div style={{ height: 240 }} className="mt-3">
                 <ResponsiveContainer>
                   <LineChart data={chart} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                    <CartesianGrid vertical={false} stroke="#e9ecef" />
-                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#6c757d' }} tickLine={false} />
-                    <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={{ fontSize: 12, fill: '#6c757d' }} tickLine={false} axisLine={false} />
-                    <Tooltip formatter={(v) => [`${v} kg`, 'Weight']} />
-                    <Line type="monotone" dataKey="kg" stroke="#198754" strokeWidth={2} dot={{ r: 3 }} />
+                    <CartesianGrid vertical={false} stroke={colors.grid} />
+                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: colors.text }} tickLine={false} axisLine={{ stroke: colors.axis }} />
+                    <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={{ fontSize: 12, fill: colors.text }} tickLine={false} axisLine={false} />
+                    <Tooltip formatter={(v) => [`${v} kg`, 'Weight']} contentStyle={{ background: colors.tooltipBg, borderColor: colors.tooltipBorder, color: 'var(--bs-body-color)' }} />
+                    <Line type="monotone" dataKey="kg" stroke={colors.line} strokeWidth={2} dot={{ r: 3, fill: colors.line }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

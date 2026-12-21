@@ -37,7 +37,7 @@ export function saveThemeChoice(storage, choice) {
  */
 const CHART = {
   light: { background: '#ffffff', text: '#6c757d', grid: '#e9ecef', axis: '#ced4da', bar: '#008300', line: '#198754', tooltipBg: '#ffffff', tooltipBorder: '#dee2e6' },
-  dark: { background: '#212529', text: '#adb5bd', grid: '#343a40', axis: '#495057', bar: '#4fbf67', line: '#75b798', tooltipBg: '#2b3035', tooltipBorder: '#495057' },
+  dark: { background: '#1c221e', text: '#adb5bd', grid: '#343a40', axis: '#495057', bar: '#4fbf67', line: '#75b798', tooltipBg: '#232a25', tooltipBorder: '#495057' },
 };
 
 export function chartColors(theme) {

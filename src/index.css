@@ -1,5 +1,31 @@
+/* Colour tokens. Bootstrap's data-bs-theme switches its own colours; these
+   cover the app's custom pieces. Charts take theirs from src/lib/theme.js. */
+:root,
+[data-bs-theme='light'] {
+  --fs-page-bg: #f6f8f5;
+  --fs-nav-bg: #198754;
+  --fs-tint-bg: #e5efe3;
+  --fs-tip-bg: #eef5ec;
+  --fs-shadow: rgba(0, 0, 0, 0.08);
+}
+
+[data-bs-theme='dark'] {
+  --fs-page-bg: #151a17;
+  --fs-nav-bg: #14532d;
+  --fs-tint-bg: #22332a;
+  --fs-tip-bg: #1f2d25;
+  --fs-shadow: rgba(0, 0, 0, 0.4);
+  /* Bootstrap's dark cards share the body colour; lift them off the page a little. */
+  --bs-body-bg: #1c221e;
+  --bs-tertiary-bg: #232a25;
+}
+
 body {
-  background: #f6f8f5;
+  background: var(--fs-page-bg);
+}
+
+.app-navbar {
+  background: var(--fs-nav-bg);
 }
 
 .recipe-card img {
@@ -12,7 +38,7 @@ body {
   display: grid;
   place-items: center;
   font-size: 3rem;
-  background: #e5efe3;
+  background: var(--fs-tint-bg);
 }
 
 .stat-tile .value {
@@ -22,12 +48,13 @@ body {
 }
 
 .chart-tooltip {
-  background: #fff;
-  border: 1px solid #dee2e6;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
   border-radius: 6px;
   padding: 6px 10px;
   font-size: 0.85rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px var(--fs-shadow);
 }
 
 /* Recipe step checklist */
@@ -37,12 +64,12 @@ body {
 
 .step-check .step-num {
   font-weight: 600;
-  color: #495057;
+  color: var(--bs-emphasis-color);
 }
 
 .step-check.is-done .form-check-label {
   text-decoration: line-through;
-  color: #6c757d;
+  color: var(--bs-secondary-color);
 }
 
 /* Recovery codes: a grid of monospace codes, easy to copy by hand */
@@ -75,11 +102,19 @@ body {
 }
 
 .guide-tips {
-  background: #eef5ec;
+  background: var(--fs-tip-bg);
 }
 
 .feedback-draft {
   white-space: pre-wrap;
   max-height: 12rem;
   overflow: auto;
+}
+
+/* Open accordion sections use the app's green, not Bootstrap's default blue. */
+.accordion {
+  --bs-accordion-active-bg: var(--bs-success-bg-subtle);
+  --bs-accordion-active-color: var(--bs-success-text-emphasis);
+  --bs-accordion-btn-active-icon: var(--bs-accordion-btn-icon);
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.3);
 }
