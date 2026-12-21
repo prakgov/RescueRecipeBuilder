@@ -54,9 +54,10 @@ export const GUIDE_SECTIONS = [
       'Forgot your password? On the Account page choose “Forgot password”, enter a recovery code and a new password.',
       'Each code works once. After you use one you get a fresh code to replace it, so you always have 8.',
       'Lost your codes? While signed in, make a new set; the old ones stop working.',
+      '“Keep me signed in on this device” (on by default) saves you typing your password. You stay signed in until you sign out or don’t use the app for a week. Turn it off in Account at any time.',
     ],
     tips: [
-      'Signing out or closing the tab locks your data again.',
+      'On a shared device, untick “Keep me signed in”. Then signing out or closing the tab locks your data again.',
       'Without your password or a recovery code, the data can’t be opened, not even by the app’s makers.',
     ],
   },

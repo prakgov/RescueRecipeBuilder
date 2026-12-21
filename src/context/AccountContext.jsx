@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { createLocalAccountStore } from '../lib/accounts/localAccountStore.js';
+import { createIndexedDbKeyVault } from '../lib/accounts/keyVault.js';
 import * as rules from '../lib/accounts/accountData.js';
 
 const AccountContext = createContext(null);
@@ -21,13 +23,21 @@ export function accountMessage(error) {
   return ACCOUNT_MESSAGES[error?.code] ?? 'Something went wrong. Please try again.';
 }
 
+/** Activity is recorded at most this often, so clicks don't write to storage constantly. */
+const TOUCH_EVERY_MS = 60_000;
+
 /**
- * The signed-in account. The session (with its encryption key) lives only in
- * memory, so closing or reloading the tab signs out.
+ * The signed-in account. The session (with its encryption key) lives in
+ * memory; with "keep me signed in", the store can reopen it after a reload
+ * until a week passes without use.
  */
 export function AccountProvider({ children, store: injected }) {
-  const storeRef = useRef(injected ?? createLocalAccountStore());
+  const storeRef = useRef(null);
+  storeRef.current ??= injected ?? createLocalAccountStore({ vault: createIndexedDbKeyVault() });
   const [session, setSessionState] = useState(null);
+  const [restoring, setRestoring] = useState(true);
+  const [rememberedUntil, setRememberedUntil] = useState(null);
+  const lastTouch = useRef(0);
   const sessionRef = useRef(null); // latest session, so quick successive updates build on each other
   const setSession = useCallback((s) => {
     sessionRef.current = s;
@@ -45,19 +55,90 @@ export function AccountProvider({ children, store: injected }) {
     }
   }, []);
 
+  const refreshRemembered = useCallback(() => setRememberedUntil(storeRef.current.rememberedUntil?.() ?? null), []);
+
+  /** Keep (or stop keeping) the current session signed in on this device. */
+  const setRemember = useCallback(
+    async (keep, s = sessionRef.current) => {
+      if (keep) {
+        const ok = await storeRef.current.remember(s);
+        if (!ok) toast('This browser can’t keep you signed in, so you’ll need your password next time.', { icon: 'ℹ️' });
+      } else {
+        await storeRef.current.signOut();
+      }
+      refreshRemembered();
+    },
+    [refreshRemembered],
+  );
+
+  const startSession = useCallback(
+    async (s, remember) => {
+      setSession(s);
+      if (remember) await setRemember(true, s);
+      else refreshRemembered();
+    },
+    [setSession, setRemember, refreshRemembered],
+  );
+
   const create = useCallback(
-    (name, password) => run(async () => setSession(await storeRef.current.create(name, password))),
-    [run, setSession],
+    (name, password, { remember = false } = {}) =>
+      run(async () => startSession(await storeRef.current.create(name, password), remember)),
+    [run, startSession],
   );
   const signIn = useCallback(
-    (name, password) => run(async () => setSession(await storeRef.current.signIn(name, password))),
-    [run, setSession],
+    (name, password, { remember = false } = {}) =>
+      run(async () => startSession(await storeRef.current.signIn(name, password), remember)),
+    [run, startSession],
   );
-  const signOut = useCallback(() => setSession(null), [setSession]);
+  const signOut = useCallback(async () => {
+    await storeRef.current.signOut();
+    setSession(null);
+    refreshRemembered();
+  }, [setSession, refreshRemembered]);
   const recover = useCallback(
-    (name, code, password) => run(async () => setSession(await storeRef.current.recover(name, code, password))),
-    [run, setSession],
+    (name, code, password) => run(async () => startSession(await storeRef.current.recover(name, code, password), false)),
+    [run, startSession],
   );
+
+  // Reopen a remembered sign-in when the app starts.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { session: s, reason } = (await storeRef.current.resume?.()) ?? { session: null };
+      if (cancelled) return;
+      if (s) setSession(s);
+      if (reason === 'expired') toast('You were signed out after a week without using FridgeSaver.', { icon: '🔒' });
+      lastTouch.current = Date.now();
+      refreshRemembered();
+      setRestoring(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [setSession, refreshRemembered]);
+
+  // Using the app pushes back the automatic sign-out; coming back to a tab
+  // left open for over a week signs out first.
+  useEffect(() => {
+    if (!rememberedUntil || !session) return undefined;
+    const onActivity = async () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() > (storeRef.current.rememberedUntil?.() ?? Infinity)) {
+        await storeRef.current.signOut();
+        setSession(null);
+        refreshRemembered();
+        toast('You were signed out after a week without using FridgeSaver.', { icon: '🔒' });
+        return;
+      }
+      if (Date.now() - lastTouch.current < TOUCH_EVERY_MS) return;
+      lastTouch.current = Date.now();
+      await storeRef.current.touch();
+      refreshRemembered();
+    };
+    const events = ['pointerdown', 'keydown', 'visibilitychange'];
+    events.forEach((e) => document.addEventListener(e, onActivity, { passive: true }));
+    return () => events.forEach((e) => document.removeEventListener(e, onActivity));
+  }, [rememberedUntil, session, setSession, refreshRemembered]);
   const regenerateCodes = useCallback(
     () => run(async () => setSession(await storeRef.current.regenerateRecoveryCodes(sessionRef.current))),
     [run, setSession],
@@ -72,8 +153,9 @@ export function AccountProvider({ children, store: injected }) {
       run(async () => {
         await storeRef.current.remove(sessionRef.current.username, password);
         setSession(null);
+        refreshRemembered();
       }),
-    [run, setSession],
+    [run, setSession, refreshRemembered],
   );
 
   /** Apply a rule (data -> data) and save. Saves run one at a time, in order. */
@@ -94,6 +176,9 @@ export function AccountProvider({ children, store: injected }) {
     const data = session?.data ?? null;
     return {
       busy,
+      restoring,
+      rememberedUntil,
+      setRemember,
       username: session?.username ?? null,
       signedIn: Boolean(session),
       newRecoveryCodes: session?.newRecoveryCodes ?? null,
@@ -115,7 +200,7 @@ export function AccountProvider({ children, store: injected }) {
       addDiaryEntry: (e) => update((d) => rules.addDiaryEntry(d, e)),
       removeDiaryEntry: (id) => update((d) => rules.removeDiaryEntry(d, id)),
     };
-  }, [busy, session, create, signIn, signOut, remove, update, recover, regenerateCodes, dismissCodes]);
+  }, [busy, restoring, rememberedUntil, setRemember, session, create, signIn, signOut, remove, update, recover, regenerateCodes, dismissCodes]);
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
