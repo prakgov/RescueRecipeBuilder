@@ -2,13 +2,13 @@
 type: hld
 project: FridgeSaver
 feature: diet-plan-calorie-vision
-status: in-progress
+status: implemented
 date: 2026-12-20
 tags: [design, hld]
 ---
 # HLD: Diet planning, diet recipes and camera calorie counter
 
-> **Being built on the `feat/diet-planner` branch** ([issue #12](https://github.com/prakgov/RescueRecipeBuilder/issues/12)). See [Implementation status](#implementation-status) for what's done and where the build differs from this design. This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
+> **Built and merged into `main`** on 2026-12-21 ([PR #13](https://github.com/prakgov/RescueRecipeBuilder/pull/13)), except the AI food classifier and the accuracy study on real meals. See [Implementation status](#implementation-status) for what's done and where the build differs from this design. This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
 >
 > FridgeSaver gives general nutrition estimates, not medical advice. The safety rules in this design are part of the feature, not an add-on.
 
@@ -32,6 +32,7 @@ tags: [design, hld]
 - [Delivery phases](#delivery-phases)
 - [Risks and open questions](#risks-and-open-questions)
 - [Implementation status](#implementation-status)
+  - [Planned calorie-counter patch](#planned-calorie-counter-patch)
 - [Related](#related)
 - [Changelog](#changelog)
 
@@ -396,7 +397,7 @@ The PWA phase from [DESIGN.md](DESIGN.md) is recommended before D, so OpenCV.js 
 
 ## Implementation status
 
-Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in `features/`.
+Built and merged into `main` on 2026-12-21, test-first with Gherkin scenarios in `features/`: the diet planner, camera counter and accounts in [PR #13](https://github.com/prakgov/RescueRecipeBuilder/pull/13), password recovery in [PR #17](https://github.com/prakgov/RescueRecipeBuilder/pull/17), "Keep me signed in" in [PR #25](https://github.com/prakgov/RescueRecipeBuilder/pull/25) and your own foods in [PR #26](https://github.com/prakgov/RescueRecipeBuilder/pull/26).
 
 | Area | Status | Where |
 |---|---|---|
@@ -420,6 +421,14 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 - **BDD runner:** a small Gherkin runner on Vitest (`features/support/gherkin.js`) instead of a Cucumber package, so no new dependencies were added. UI behaviour is checked by `scripts/smoke-diet.cjs` in headless Chromium (12 Given/When/Then steps).
 - **Servings:** TheMealDB has no serving counts; recipes are assumed to serve 4.
 
+### Planned calorie-counter patch
+
+Designed above but not built yet. Planned as a follow-up patch to the existing calorie counter.
+
+- [ ] **Web Worker:** run the photo analysis off the main thread. Today it runs on the page itself, which can pause the screen while it works.
+- [ ] **Bank-card scale:** use a bank-card-sized reference card when no plate is found. Today the app asks the user to enter the grams.
+- [ ] **Backup barcode decoder (ZXing):** scan in browsers without `BarcodeDetector`. Today the user types the barcode number.
+
 ## Related
 
 - [DESIGN.md](DESIGN.md): full-stack plan (PWA, Azure backend, sync)
@@ -435,3 +444,4 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 - 2026-12-21: added your own foods for the photo estimate and the diary
 - 2026-12-21: added password recovery with offline codes
 - 2026-12-21: added "Keep me signed in on this device" for up to a week without use
+- 2026-12-21: marked as built and merged into `main`; listed the unbuilt camera items as a planned patch
