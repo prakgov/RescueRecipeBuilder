@@ -58,3 +58,28 @@ body {
 .recovery-codes li::marker {
   color: var(--bs-secondary-color);
 }
+
+/* Home, guide and feedback */
+.feature-icon {
+  font-size: 2.25rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.guide-toc {
+  top: 1rem;
+}
+
+.guide-section {
+  scroll-margin-top: 1rem;
+}
+
+.guide-tips {
+  background: #eef5ec;
+}
+
+.feedback-draft {
+  white-space: pre-wrap;
+  max-height: 12rem;
+  overflow: auto;
+}
