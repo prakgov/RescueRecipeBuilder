@@ -14,6 +14,7 @@ export const ACCOUNT_MESSAGES = {
   'health-consent-required': 'Turn on “Store my health data” in Account first.',
   'invalid-weight': 'Enter a weight between 20 and 400 kg.',
   'signed-out': 'You’ve been signed out. Sign in again to save.',
+  'invalid-recovery': 'That name and recovery code don’t match an account on this device. Each code works once.',
 };
 
 export function accountMessage(error) {
@@ -53,6 +54,19 @@ export function AccountProvider({ children, store: injected }) {
     [run, setSession],
   );
   const signOut = useCallback(() => setSession(null), [setSession]);
+  const recover = useCallback(
+    (name, code, password) => run(async () => setSession(await storeRef.current.recover(name, code, password))),
+    [run, setSession],
+  );
+  const regenerateCodes = useCallback(
+    () => run(async () => setSession(await storeRef.current.regenerateRecoveryCodes(sessionRef.current))),
+    [run, setSession],
+  );
+  /** Codes are shown once; this forgets them after the user has saved them. */
+  const dismissCodes = useCallback(() => {
+    const current = sessionRef.current;
+    if (current) setSession({ ...current, newRecoveryCodes: undefined });
+  }, [setSession]);
   const remove = useCallback(
     (password) =>
       run(async () => {
@@ -82,6 +96,11 @@ export function AccountProvider({ children, store: injected }) {
       busy,
       username: session?.username ?? null,
       signedIn: Boolean(session),
+      newRecoveryCodes: session?.newRecoveryCodes ?? null,
+      recoveryCodeCount: session ? storeRef.current.recoveryCodeCount(session.username) : 0,
+      recover,
+      regenerateCodes,
+      dismissCodes,
       data,
       preferences: data?.preferences ?? rules.DEFAULT_PREFERENCES,
       listUsernames: () => storeRef.current.listUsernames(),
@@ -96,7 +115,7 @@ export function AccountProvider({ children, store: injected }) {
       addDiaryEntry: (e) => update((d) => rules.addDiaryEntry(d, e)),
       removeDiaryEntry: (id) => update((d) => rules.removeDiaryEntry(d, id)),
     };
-  }, [busy, session, create, signIn, signOut, remove, update]);
+  }, [busy, session, create, signIn, signOut, remove, update, recover, regenerateCodes, dismissCodes]);
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

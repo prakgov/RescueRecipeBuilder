@@ -44,3 +44,17 @@ body {
   text-decoration: line-through;
   color: #6c757d;
 }
+
+/* Recovery codes: a grid of monospace codes, easy to copy by hand */
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  padding-left: 0;
+  list-style-position: inside;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+.recovery-codes li::marker {
+  color: var(--bs-secondary-color);
+}

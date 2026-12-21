@@ -14,6 +14,7 @@ const DietRecipesPage = lazy(() => import('./pages/DietRecipesPage.jsx'));
 import { apiState } from './api/mealdb.js';
 import { useFridge } from './context/FridgeContext.jsx';
 import { useAccount } from './context/AccountContext.jsx';
+import RecoveryCodesModal from './components/RecoveryCodesModal.jsx';
 
 export default function App() {
   const [offline, setOffline] = useState(apiState.offline);
@@ -113,6 +114,7 @@ export default function App() {
           </a>
         </Container>
       </footer>
+      <RecoveryCodesModal />
       <Toaster position="bottom-center" />
     </div>
   );
