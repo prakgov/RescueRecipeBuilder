@@ -21,6 +21,7 @@ FridgeSaver is a React web app for people who want to use up what's in their fri
 - [Run it](#run-it)
 - [Deployment (GitHub Pages)](#deployment-github-pages)
 - [Notes](#notes)
+- [Diet planning, calorie counter and accounts](#diet-planning-calorie-counter-and-accounts)
 - [Planned features](#planned-features)
   - [Roadmap: full-stack FridgeSaver](#roadmap-full-stack-fridgesaver)
 - [License](#license)
@@ -75,7 +76,7 @@ git clone https://github.com/prakgov/RescueRecipeBuilder.git
 cd RescueRecipeBuilder
 npm install
 npm run dev      # http://localhost:5173
-npm test         # unit tests (matching, expiry, instruction steps)
+npm test         # unit tests and BDD scenarios (features/*.feature)
 npm run build    # static build in dist/ (relative base, ready for GitHub Pages)
 ```
 
@@ -104,6 +105,30 @@ One-time setup (repo owner): **Settings → Pages → Build and deployment → S
 
 - No CO₂ or money-saved claims are made. The app only counts ingredients you actually used.
 - TheMealDB has a small curated recipe set (~300), so some fridges will get few matches.
+
+## Diet planning, calorie counter and accounts
+
+> **In progress on the `feat/diet-planner` branch** ([issue #12](https://github.com/prakgov/RescueRecipeBuilder/issues/12)). Design: [docs/DESIGN-DIET.md](docs/DESIGN-DIET.md). FridgeSaver gives general nutrition estimates, not medical advice.
+
+| Route | Screen | What it does |
+|---|---|---|
+| `#/account` | **Account** | Create an account on this device. Your plan, diary, weigh-ins and permission choices are encrypted with a key made from your password (PBKDF2 + AES-GCM). Choose whether to store health data, how the camera is used (ask / allowed / never) and whether barcodes are looked up online. |
+| `#/plan` | **My Plan** | Calorie and macro targets for losing fat while keeping or building muscle (Mifflin-St Jeor, 10–20 % deficit, 1.6–2.2 g protein per kg). Never below resting energy, at most 1 % body weight a week, and no plan for minors, pregnancy, breastfeeding, eating-disorder history or BMI under 18.5. |
+| `#/diary` | **Food Diary** | Log food by hand (USDA values fill in from the grams), from a recipe, a barcode or a photo. Daily totals against your targets. |
+| `#/progress` | **Progress** | Weigh-ins, a weight chart, and after two weeks a suggested (never automatic) 100 kcal change if the trend is off. |
+| `#/diet-recipes` | **Diet Recipes** | Recipes ranked for one meal of your plan: protein fit, calorie fit, fridge use and estimate confidence, with *High protein* and *Fits what's left today* filters. |
+
+**Snap a meal (computer vision).** [OpenCV.js](https://docs.opencv.org/4.x/d5/d10/tutorial_js_root.html) loads on first use (about 10 MB). It fits an ellipse to the plate, which gives the scale (from the plate size you enter) and the camera tilt. It then finds the food by its colour difference from the plate's rim. Area × typical depth × density gives grams, shown as a ±30 % range for you to confirm. Photos never leave the device. Barcodes are read with the browser's `BarcodeDetector` where available (otherwise typed) and looked up in [Open Food Facts](https://world.openfoodfacts.org/) only if you turn that on.
+
+| My Plan | Snap a meal |
+|---|---|
+| ![My Plan with targets](docs/images/diet/02-plan.png) | ![Photo estimate with the plate outlined](docs/images/diet/03-snap-meal.png) |
+
+**How it's tested.** Behaviour is written as Gherkin scenarios in [`features/`](features) and run by a small runner on Vitest ([`features/support/gherkin.js`](features/support/gherkin.js)). [`scripts/smoke-diet.cjs`](scripts/smoke-diet.cjs) walks the whole flow in a real browser, and [`scripts/verify-opencv.cjs`](scripts/verify-opencv.cjs) checks the vision step on a synthetic photo.
+
+**Known limits.** TheMealDB has no serving counts, so recipes are assumed to serve 4. Pale food on a white plate is hard to separate by colour; you can correct the grams. Accounts are per device, with no password reset.
+
+**Nutrition data.** USDA FoodData Central SR Legacy (public domain), taken from the [tempo-food-db](https://www.npmjs.com/package/tempo-food-db) dataset by TempoLife (CC-BY-4.0) and mapped to 120 common ingredients by [`scripts/build-nutrition.mjs`](scripts/build-nutrition.mjs). Product data from Open Food Facts is under the Open Database License.
 
 ## Planned features
 

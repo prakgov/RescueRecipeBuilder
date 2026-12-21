@@ -30,4 +30,9 @@ export default [
       ],
     },
   },
+  {
+    // BDD feature steps, test support and build scripts run in Node
+    files: ['features/**/*.js', 'scripts/**/*.{js,mjs}', '**/*.test.{js,jsx}'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 ]

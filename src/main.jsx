@@ -5,13 +5,16 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
 import App from './App.jsx';
 import { FridgeProvider } from './context/FridgeContext.jsx';
+import { AccountProvider } from './context/AccountContext.jsx';
 
 // HashRouter so deep links work on GitHub Pages (no server-side rewrites).
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HashRouter>
       <FridgeProvider>
-        <App />
+        <AccountProvider>
+          <App />
+        </AccountProvider>
       </FridgeProvider>
     </HashRouter>
   </StrictMode>,

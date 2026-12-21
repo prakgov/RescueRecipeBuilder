@@ -1,16 +1,24 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Navigate } from 'react-router-dom';
-import { Navbar, Nav, Container, Alert, Badge } from 'react-bootstrap';
+import { Navbar, Nav, NavDropdown, Container, Alert, Badge, Spinner } from 'react-bootstrap';
 import { Toaster } from 'react-hot-toast';
 import FridgePage from './pages/FridgePage.jsx';
 import MatchesPage from './pages/MatchesPage.jsx';
 import SavedPage from './pages/SavedPage.jsx';
+// Diet pages load on first visit, so the fridge screens stay as light as before.
+const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
+const PlanPage = lazy(() => import('./pages/PlanPage.jsx'));
+const DiaryPage = lazy(() => import('./pages/DiaryPage.jsx'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage.jsx'));
+const DietRecipesPage = lazy(() => import('./pages/DietRecipesPage.jsx'));
 import { apiState } from './api/mealdb.js';
 import { useFridge } from './context/FridgeContext.jsx';
+import { useAccount } from './context/AccountContext.jsx';
 
 export default function App() {
   const [offline, setOffline] = useState(apiState.offline);
   const { fridge } = useFridge();
+  const { username } = useAccount();
 
   useEffect(() => {
     apiState.listeners.add(setOffline);
@@ -37,6 +45,23 @@ export default function App() {
               <Nav.Link as={NavLink} to="/saved" eventKey="saved">
                 Saved from Waste
               </Nav.Link>
+              <NavDropdown title="Diet" id="diet-nav" align="end">
+                <NavDropdown.Item as={NavLink} to="/plan" eventKey="plan">
+                  My Plan
+                </NavDropdown.Item>
+                <NavDropdown.Item as={NavLink} to="/diary" eventKey="diary">
+                  Food Diary
+                </NavDropdown.Item>
+                <NavDropdown.Item as={NavLink} to="/progress" eventKey="progress">
+                  Progress
+                </NavDropdown.Item>
+                <NavDropdown.Item as={NavLink} to="/diet-recipes" eventKey="diet-recipes">
+                  Diet Recipes
+                </NavDropdown.Item>
+              </NavDropdown>
+              <Nav.Link as={NavLink} to="/account" eventKey="account">
+                {username ? `👤 ${username}` : 'Sign in'}
+              </Nav.Link>
             </Nav>
           </Navbar.Collapse>
         </Container>
@@ -49,14 +74,22 @@ export default function App() {
             Live results will return when the connection does.
           </Alert>
         )}
+        <Suspense fallback={<div className="text-center py-5"><Spinner animation="border" variant="success" /></div>}>
         <Routes>
           <Route path="/" element={<Navigate to="/fridge" replace />} />
           <Route path="/fridge" element={<FridgePage />} />
           <Route path="/matches" element={<MatchesPage />} />
           <Route path="/matches/:mealId" element={<MatchesPage />} />
           <Route path="/saved" element={<SavedPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/plan" element={<PlanPage />} />
+          <Route path="/diary" element={<DiaryPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/diet-recipes" element={<DietRecipesPage />} />
+          <Route path="/diet-recipes/:mealId" element={<DietRecipesPage />} />
           <Route path="*" element={<Navigate to="/fridge" replace />} />
         </Routes>
+        </Suspense>
       </Container>
       {/* AGPL-3.0 §13: users of a network-served app must be offered the source, hence the link. */}
       <footer className="border-top py-3 text-center text-muted small">
