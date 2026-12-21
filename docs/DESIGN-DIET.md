@@ -2,13 +2,13 @@
 type: hld
 project: FridgeSaver
 feature: diet-plan-calorie-vision
-status: approved
+status: in-progress
 date: 2026-12-20
 tags: [design, hld]
 ---
 # HLD: Diet planning, diet recipes and camera calorie counter
 
-> **Planned work, not yet built.** This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
+> **Being built on the `feat/diet-planner` branch** ([issue #12](https://github.com/prakgov/RescueRecipeBuilder/issues/12)). See [Implementation status](#implementation-status) for what's done and where the build differs from this design. This is the high-level design for a FridgeSaver upgrade. It builds on the current app and on the full-stack plan in [DESIGN.md](DESIGN.md), but doesn't need that plan's backend to ship.
 >
 > FridgeSaver gives general nutrition estimates, not medical advice. The safety rules in this design are part of the feature, not an add-on.
 
@@ -28,6 +28,7 @@ tags: [design, hld]
 - [File-level change plan](#file-level-change-plan)
 - [Delivery phases](#delivery-phases)
 - [Risks and open questions](#risks-and-open-questions)
+- [Implementation status](#implementation-status)
 - [Related](#related)
 - [Changelog](#changelog)
 
@@ -317,6 +318,31 @@ The PWA phase from [DESIGN.md](DESIGN.md) is recommended before D, so OpenCV.js 
 - **Scope vs FridgeSaver's identity:** the app moves from "waste less food" towards fitness. → **You decide**: keep it inside FridgeSaver (recommended: "use it up" and "eat to your targets" work well together) or make a separate app.
 - **Where users are:** health data rules (for example GDPR in the EU) matter if sync is added later. → Device-only storage by default; revisit before any sync.
 
+## Implementation status
+
+Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in `features/`.
+
+| Area | Status | Where |
+|---|---|---|
+| Targets and safety rules | Done | `src/lib/nutrition/targets.js`, `features/diet-targets.feature` |
+| Accounts, encryption, permission preferences | Done | `src/lib/accounts/`, `features/accounts.feature` |
+| Diary, progress, suggested adjustment | Done | `src/lib/nutrition/diary.js`, `adaptive.js`, `features/diary-progress.feature` |
+| Nutrition table, measure parser, recipe estimates | Done | `scripts/build-nutrition.mjs`, `src/lib/nutrition/measures.js`, `recipeNutrition.js`, `features/recipe-nutrition.feature` |
+| Diet ranking | Done | `src/lib/nutrition/dietRanking.js`, `features/diet-recipes.feature` |
+| Camera flow, barcode, Open Food Facts, portion geometry | Done | `src/lib/camera/`, `features/camera.feature` |
+| OpenCV plate and food detection | Done, checked on synthetic photos | `src/lib/camera/opencv.js`, `scripts/verify-opencv.cjs` |
+| Screens | Done | `src/pages/{Account,Plan,Diary,Progress,DietRecipes}Page.jsx`, `src/components/SnapMealModal.jsx` |
+| AI food classifier (phase E) | Not started | Food-101 is research-only; needs a licensed dataset |
+| Accuracy study on real meals | Not started | Needs 30–50 weighed home meals |
+
+**Where the build differs from the design:**
+
+- **Nutrition source:** the USDA SR Legacy rows come from the `tempo-food-db` dataset (CC-BY-4.0, TempoLife), because the USDA download hosts weren't reachable from the build environment. It has no household portions, so gram weights and densities are a curated table (`scripts/nutrition-sources.mjs`).
+- **Food mask:** GrabCut was tried first, but with bare plate filling most of its seed region it learned the plate's colour as food. The build instead measures the plate's colour on its rim and marks clearly different pixels (Lab distance) as food, cleaned up with morphology. On a synthetic photo, the plate measured within 1 % and the food area within 1 %.
+- **OpenCV.js** loads from jsDelivr (`@techstark/opencv-js@4.10.0-release.1`, Apache-2.0), not docs.opencv.org.
+- **BDD runner:** a small Gherkin runner on Vitest (`features/support/gherkin.js`) instead of a Cucumber package, so no new dependencies were added. UI behaviour is checked by `scripts/smoke-diet.cjs` in headless Chromium (12 Given/When/Then steps).
+- **Servings:** TheMealDB has no serving counts; recipes are assumed to serve 4.
+
 ## Related
 
 - [DESIGN.md](DESIGN.md): full-stack plan (PWA, Azure backend, sync)
@@ -328,3 +354,4 @@ The PWA phase from [DESIGN.md](DESIGN.md) is recommended before D, so OpenCV.js 
 
 - 2026-12-20: created (draft)
 - 2026-12-20: approved; added accounts that save the diet plan, progress and permission preferences
+- 2026-12-21: built on `feat/diet-planner`; added implementation status and the differences from this design

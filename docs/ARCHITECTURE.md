@@ -139,3 +139,4 @@ See [DESIGN.md](DESIGN.md) for the components, sync sequence (including offline 
 
 - 2026-11-05: created; documents the current prototype and the planned full-stack design.
 - 2026-11-05: moved the full planned design to [DESIGN.md](DESIGN.md); kept a short overview here.
+- 2026-12-21: diet planning, camera calorie counter and on-device accounts are being built on `feat/diet-planner`; see [DESIGN-DIET.md](DESIGN-DIET.md#implementation-status).
