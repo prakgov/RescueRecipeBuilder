@@ -5,8 +5,9 @@ import { Row, Col, Card, Table, Button, ButtonGroup } from 'react-bootstrap';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { startOfWeek, startOfDay, subWeeks, subDays, format, parseISO, isBefore } from 'date-fns';
 import { useFridge } from '../context/FridgeContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
+import { chartColors } from '../lib/theme.js';
 
-const BAR_COLOR = '#008300'; // single series → one hue; the title names it, no legend needed
 
 /** Bucket the cooked log into the last N days or weeks (empty buckets included). */
 export function bucketLog(log, mode, now = new Date()) {
@@ -56,6 +57,7 @@ function StatTile({ label, value, hint }) {
 
 export default function SavedPage() {
   const { log, removeLogEntry } = useFridge();
+  const chart = chartColors(useTheme().theme); // one hue: the title names the series, no legend needed
   const [mode, setMode] = useState('week');
 
   const data = useMemo(() => bucketLog(log, mode), [log, mode]);
@@ -117,11 +119,11 @@ export default function SavedPage() {
           <div style={{ width: '100%', height: 260 }}>
             <ResponsiveContainer>
               <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="#e9ecef" />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#6c757d' }} tickLine={false} axisLine={{ stroke: '#ced4da' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#6c757d' }} tickLine={false} axisLine={false} />
-                <Tooltip content={<ChartTooltip mode={mode} />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
-                <Bar dataKey="items" name="Items rescued" fill={BAR_COLOR} radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <CartesianGrid vertical={false} stroke={chart.grid} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: chart.text }} tickLine={false} axisLine={{ stroke: chart.axis }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: chart.text }} tickLine={false} axisLine={false} />
+                <Tooltip content={<ChartTooltip mode={mode} />} cursor={{ fill: chart.grid, fillOpacity: 0.5 }} />
+                <Bar dataKey="items" name="Items rescued" fill={chart.bar} radius={[4, 4, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
