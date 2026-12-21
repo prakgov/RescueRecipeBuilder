@@ -19,7 +19,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
 const CAMERA_CHOICES = ['ask', 'allowed', 'never'];
 
 export function emptyAccountData() {
-  return { version: 1, preferences: { ...DEFAULT_PREFERENCES }, profile: null, plan: null, diary: [], weighIns: [] };
+  return { version: 1, preferences: { ...DEFAULT_PREFERENCES }, profile: null, plan: null, diary: [], weighIns: [], customFoods: [] };
 }
 
 /** Fill in anything missing from older saved data. */
