@@ -100,9 +100,10 @@ Requires an account with *Store my health data* turned on. Design and rationale:
 
 ![Recovery codes shown once after creating an account](images/account/recovery-codes.png)
 
-- Accounts live **on this device only**. The plan, diary, weigh-ins and permission choices are encrypted with AES-GCM; keys come from PBKDF2-SHA-256 (600,000 rounds for passwords). The key is held in memory only while you're signed in.
+- Accounts live **on this device only**. The plan, diary, weigh-ins and permission choices are encrypted with AES-GCM; keys come from PBKDF2-SHA-256 (600,000 rounds for passwords).
 - **Permission choices** saved per account: store health data (turning it off deletes it), camera use, and online barcode lookup.
 - **Recovery codes**: a new account gets **8 one-time codes** (`XXXX-XXXX-XXXX-XXXX`, 80 bits each), shown once to copy or download. If you forget your password, *Forgot password* takes your name, a code and a new password. Your data is kept, the used code is deleted and **one fresh code replaces it**, so you always have 8. Codes are accepted in any case, with or without dashes. A wrong code or a weak new password changes nothing and doesn't use up the code. While signed in, you can make a new set; the old set stops working.
+- **Keep me signed in**: ticked by default when you sign in or create an account. The device remembers you until you sign out or **a week passes without using the app**; then it signs you out and says why. Untick it on a shared device, or turn it off later with the switch in Account. The key that reopens the account is a non-extractable browser key kept in IndexedDB, so your password and readable keys are never stored. Details: [DESIGN-DIET.md → Keep me signed in](DESIGN-DIET.md#keep-me-signed-in).
 - **How it works**: a random data key encrypts the account; copies of that key are wrapped by your password and by each code. Details and a diagram: [DESIGN-DIET.md → Password recovery](DESIGN-DIET.md#password-recovery). Accounts created before recovery codes existed get codes at their next sign-in.
 
 ## Light and dark themes
@@ -119,6 +120,7 @@ Requires an account with *Store my health data* turned on. Design and rationale:
 
 - Fridge items, the cooking log and the theme choice are stored in this browser (`localStorage`).
 - Account data is encrypted; only your password or a recovery code can unlock it, so a lost password **and** lost codes means the data can't be recovered.
+- With *Keep me signed in*, anyone who can open this browser within the week can open the account, so untick it on shared devices.
 - Health data is stored only after you agree.
 - Photos are analysed on the device and never uploaded.
 - Network requests: recipe searches to TheMealDB, and barcode numbers to Open Food Facts only if you allow it. Feedback is sent by you, from your own mail app.

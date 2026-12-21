@@ -87,6 +87,7 @@ npm run build && npx vite preview --port 4173 &
 BASE_URL=http://localhost:4173/ node scripts/smoke-home.cjs     shots/   # home, guide, feedback
 BASE_URL=http://localhost:4173/ node scripts/smoke-themes.cjs   shots/   # light/dark, no flash, contrast
 BASE_URL=http://localhost:4173/ node scripts/smoke-recovery.cjs shots/   # recovery codes
+BASE_URL=http://localhost:4173/ node scripts/smoke-remember.cjs shots/   # keep me signed in, 7-day expiry
 BASE_URL=http://localhost:4173/ node scripts/smoke-diet.cjs [opencv.js] shots/   # diet flow
 node scripts/verify-opencv.cjs                                          # vision step on a synthetic photo
 ```

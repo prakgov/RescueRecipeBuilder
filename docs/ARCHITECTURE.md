@@ -97,6 +97,10 @@ sequenceDiagram
 | `fs-log` | `[{ id, date, mealId, mealName, thumb, items: [{ name, status }] }]` | `FridgeContext` |
 | `fs-cache:<path>` | `{ t: timestamp, v: response }` | `mealdb.js` (24-hour cache) |
 | `fs-theme` | `"light"` \| `"dark"` (absent means follow the device) | `ThemeContext` |
+| `fs-account:<name>` | Encrypted account record (password slot, recovery slots, encrypted data) | `localAccountStore.js` |
+| `fs-remembered` | `{ username, wrapped, lastActive }`: the data key wrapped by the device key | `localAccountStore.js` (keep me signed in) |
+
+IndexedDB database `fridgesaver-keys` holds one non-extractable AES-GCM key, `fs-device-key`, for *keep me signed in* (`keyVault.js`).
 
 ### Build and deployment
 
@@ -147,3 +151,4 @@ See [DESIGN.md](DESIGN.md) for the components, sync sequence (including offline 
 - 2026-12-21: diet planning, camera calorie counter and on-device accounts are being built on `feat/diet-planner`; see [DESIGN-DIET.md](DESIGN-DIET.md#implementation-status).
 - 2026-12-21: added the home page, guide book and feedback form; the navbar is now built from `src/content/menu.js`.
 - 2026-12-21: added light and dark colour themes.
+- 2026-12-21: added "keep me signed in" (remembered session in `localStorage`, device key in IndexedDB).
