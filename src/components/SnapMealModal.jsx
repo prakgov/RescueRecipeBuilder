@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
 import { useAccount } from '../context/AccountContext.jsx';
@@ -7,7 +7,9 @@ import { detectBarcodes, isValidBarcode } from '../lib/camera/barcode.js';
 import { fetchProduct, portionNutrition } from '../lib/camera/openFoodFacts.js';
 import { analyzePlatePhoto, loadOpenCv } from '../lib/camera/opencv.js';
 import { estimatePortion } from '../lib/camera/portion.js';
-import TABLE from '../data/nutrition.json';
+import { foodTableWith, normalizeFoodName, photoFoodKeys } from '../lib/nutrition/customFoods.js';
+import CustomFoodForm from './CustomFoodForm.jsx';
+import { safely } from './safely.js';
 
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 const LOOKUP_MESSAGES = {
@@ -54,7 +56,9 @@ function drawOverlay(canvas, photo, plate) {
 }
 
 export default function SnapMealModal({ mode, date, onHide, onLog }) {
-  const { preferences } = useAccount();
+  const { preferences, customFoods, addCustomFood } = useAccount();
+  const table = useMemo(() => foodTableWith(customFoods), [customFoods]);
+  const [addingFood, setAddingFood] = useState(false);
   const videoRef = useRef(null);
   const photoRef = useRef(null); // canvas with the captured photo
   const overlayRef = useRef(null);
@@ -184,7 +188,7 @@ export default function SnapMealModal({ mode, date, onHide, onLog }) {
 
   function estimate(result, key) {
     try {
-      const p = estimatePortion({ plateDiameterCm: Number(plateCm), plate: result.plate, foodAreaPx: result.foodAreaPx, foodKey: key });
+      const p = estimatePortion({ plateDiameterCm: Number(plateCm), plate: result.plate, foodAreaPx: result.foodAreaPx, foodKey: key }, table);
       setPortion(p);
       setGrams(String(p.grams.estimate));
       setNote('');
@@ -193,6 +197,12 @@ export default function SnapMealModal({ mode, date, onHide, onLog }) {
       setNote(PORTION_MESSAGES[e.code] ?? 'Couldn’t estimate the portion. Enter the grams yourself.');
     }
   }
+
+  // Re-estimate once a newly added food is in the table.
+  useEffect(() => {
+    if (analysis && table.foods[foodKey]) estimate(analysis, foodKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table, foodKey]);
 
   async function lookup(value = code) {
     setLookupError('');
@@ -216,7 +226,7 @@ export default function SnapMealModal({ mode, date, onHide, onLog }) {
     if (mode === 'barcode') {
       item = { name: product.brand ? `${product.name} (${product.brand})` : product.name, grams: g, ...portionNutrition(product.per100g, g) };
     } else {
-      const per100 = portion?.per100g ?? TABLE.foods[foodKey].cooked ?? TABLE.foods[foodKey];
+      const per100 = portion?.per100g ?? table.foods[foodKey].cooked ?? table.foods[foodKey];
       item = { name: foodKey, grams: g, ...portionNutrition(per100, g) };
       if (portion) item.kcalRange = [portion.kcal.low, portion.kcal.high];
     }
@@ -287,16 +297,20 @@ export default function SnapMealModal({ mode, date, onHide, onLog }) {
                   <Form.Label>What is it?</Form.Label>
                   <Form.Select
                     value={foodKey}
-                    onChange={(e) => {
-                      setFoodKey(e.target.value);
-                      if (analysis) estimate(analysis, e.target.value);
-                    }}
+                    onChange={(e) => setFoodKey(e.target.value)}
                   >
-                    {Object.keys(TABLE.foods)
-                      .filter((k) => TABLE.foods[k].usda)
-                      .map((k) => (
+                    {customFoods.length > 0 && (
+                      <optgroup label="My foods">
+                        {customFoods.map((f) => (
+                          <option key={f.id}>{f.name}</option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <optgroup label="Common foods">
+                      {photoFoodKeys([], table).map((k) => (
                         <option key={k}>{k}</option>
                       ))}
+                    </optgroup>
                   </Form.Select>
                 </Form.Group>
               </Col>
@@ -312,6 +326,31 @@ export default function SnapMealModal({ mode, date, onHide, onLog }) {
                 </Button>
               </Col>
             </Row>
+            {!addingFood ? (
+              <Button variant="link" size="sm" className="px-0 mt-1 add-food-link" onClick={() => setAddingFood(true)}>
+                Food not listed? Add it
+              </Button>
+            ) : (
+              <div className="border rounded p-3 mt-2">
+                <div className="small mb-2">
+                  Add your food once and it’s saved in your account for next time. The photo estimate uses its calories and
+                  how it sits on a plate.
+                </div>
+                <CustomFoodForm
+                  idPrefix="snap-new-food"
+                  saveLabel="Add and use this food"
+                  onCancel={() => setAddingFood(false)}
+                  onSave={async (food) => {
+                    const ok = await safely(() => addCustomFood(food), `Added “${food.name.trim()}” to your foods`);
+                    if (ok) {
+                      setFoodKey(normalizeFoodName(food.name));
+                      setAddingFood(false);
+                    }
+                    return ok;
+                  }}
+                />
+              </div>
+            )}
             {portion && (
               <Alert variant="success" className="mt-3 mb-0 small">
                 About <strong>{portion.grams.estimate} g</strong> ({portion.grams.low}–{portion.grams.high} g), so about{' '}

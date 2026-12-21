@@ -9,7 +9,8 @@ import { useAccount } from '../context/AccountContext.jsx';
 import { dailySummary, entryTotals } from '../lib/nutrition/diary.js';
 import { lookupFood } from '../lib/nutrition/measures.js';
 import { portionNutrition } from '../lib/camera/openFoodFacts.js';
-import TABLE from '../data/nutrition.json';
+import { foodTableWith } from '../lib/nutrition/customFoods.js';
+import MyFoods from '../components/MyFoods.jsx';
 
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 const MACRO_LABELS = { kcal: ['Calories', 'kcal'], proteinG: ['Protein', 'g'], fatG: ['Fat', 'g'], carbsG: ['Carbs', 'g'] };
@@ -49,14 +50,16 @@ function Totals({ summary, targets }) {
 }
 
 function AddFood({ date, onAdd }) {
+  const { customFoods } = useAccount();
+  const table = useMemo(() => foodTableWith(customFoods), [customFoods]);
   const empty = { meal: 'lunch', name: '', grams: '', kcal: '', proteinG: '', fatG: '', carbsG: '' };
   const [f, setF] = useState(empty);
-  const match = f.name ? lookupFood(f.name) : null;
+  const match = f.name ? lookupFood(f.name, table) : null;
 
   const set = (k) => (e) => {
     const next = { ...f, [k]: e.target.value };
     // Fill the numbers from the nutrition table when the food and grams are known.
-    const m = lookupFood(k === 'name' ? e.target.value : next.name);
+    const m = lookupFood(k === 'name' ? e.target.value : next.name, table);
     if ((k === 'name' || k === 'grams') && m && next.grams) Object.assign(next, portionNutrition(m.food, Number(next.grams)));
     setF(next);
   };
@@ -94,7 +97,7 @@ function AddFood({ date, onAdd }) {
             <Col xs={8} sm={6}>
               <Form.Control placeholder="Food" aria-label="Food" list="food-names" value={f.name} onChange={set('name')} required />
               <datalist id="food-names">
-                {Object.keys(TABLE.foods).map((k) => (
+                {Object.keys(table.foods).map((k) => (
                   <option key={k} value={k} />
                 ))}
               </datalist>
@@ -119,7 +122,11 @@ function AddFood({ date, onAdd }) {
           </Row>
           <div className="d-flex justify-content-between align-items-center mt-2">
             <small className="text-muted">
-              {match ? `Using USDA values for “${match.key}”. You can edit the numbers.` : 'Type a food, or enter the numbers yourself.'}
+              {match
+                ? match.food.custom
+                  ? `Using your food “${match.key}”. You can edit the numbers.`
+                  : `Using USDA values for “${match.key}”. You can edit the numbers.`
+                : 'Type a food, or enter the numbers yourself.'}
             </small>
             <Button type="submit" variant="success" size="sm">
               Add
@@ -207,6 +214,7 @@ function Diary() {
       <Col lg={7}>
         <AddFood date={date} onAdd={add} />
         <Entries entries={summary.entries} onRemove={(id) => safely(() => removeDiaryEntry(id))} />
+        <MyFoods />
       </Col>
       <SnapMealModal mode={snap} date={date} onHide={() => setSnap(null)} onLog={add} />
     </Row>

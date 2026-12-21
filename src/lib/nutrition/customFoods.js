@@ -7,6 +7,14 @@ import { AccountError } from '../accounts/accountData.js';
 import { SHAPES } from '../camera/portion.js';
 
 export const CUSTOM_SHAPES = Object.keys(SHAPES); // heap, flat, chunky, leafy
+/** How each shape is described to the user. */
+export const SHAPE_LABELS = {
+  heap: 'Heaped (rice, pasta, mash, porridge)',
+  flat: 'Flat (fillets, bread, pancakes, omelette)',
+  chunky: 'Chunky (roast veg, stews, curries, fruit)',
+  leafy: 'Leafy (salads, greens)',
+};
+
 export const MAX_NAME = 40;
 export const MAX_KCAL = 900; // pure fat is about 900 kcal per 100 g
 
