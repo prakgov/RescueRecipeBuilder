@@ -21,6 +21,7 @@ tags: [design, hld]
 - [Diet targets](#diet-targets)
 - [Diet recipes](#diet-recipes)
 - [Camera calorie counter](#camera-calorie-counter)
+  - [Your own foods](#your-own-foods)
 - [Accounts and permission preferences](#accounts-and-permission-preferences)
   - [Password recovery](#password-recovery)
 - [Key interactions](#key-interactions)
@@ -180,6 +181,29 @@ flowchart LR
 **Honesty in the UI:** the result is shown as a range (for example "420–560 kcal"), each item is editable, and nothing is logged until the user confirms it. Research shows that portion size from a single image is fundamentally ambiguous, so the app never presents a photo estimate as exact.
 
 **Model:** the first camera release can ship without a classifier: the user picks the food from a searchable list, and OpenCV still does scale, regions and grams. The classifier comes in a later phase, once a dataset with a suitable licence is chosen (see Risks).
+
+### Your own foods
+
+Added 2026-12-21. Without a classifier the user names the food, so a meal the table doesn't list would get the wrong calories. Users can add their own foods, which the photo estimate and the diary then treat like built-in ones.
+
+| Decision | Choice | Why |
+|---|---|---|
+| Where they live | `customFoods` in the account data, encrypted with the rest | They describe what the user eats, so they get the same protection as the diary |
+| What is asked | Name, kcal and macros per 100 g, and a plate shape | Matches the bundled table, so the same estimate code works |
+| Plate shape | heap, flat, chunky or leafy, mapped to the existing depth and density table in `portion.js` | One photo can't measure height; a shape the user picks beats guessing |
+| Name clashes | Refused if the name matches a built-in food, an alias or another of their foods | Keeps typed diary lookups unambiguous |
+| Limits | kcal 0–900, each macro 0–100 g, macros total at most 100 g | Physically possible values only (fat is about 900 kcal per 100 g) |
+| Editing or removing | Changes future lookups only | Logged meals keep the numbers they were logged with |
+
+```mermaid
+flowchart LR
+  S[Snap a meal: food not listed] -->|name, kcal, macros, shape| V[addCustomFood: validate]
+  M[My foods card] --> V
+  V -->|encrypted save| A[(Account data: customFoods)]
+  A --> T[foodTableWith: built-in + custom]
+  T -->|shape gives depth and density| P[Photo estimate]
+  T -->|name lookup| D[Typed diary entry]
+```
 
 ## Accounts and permission preferences
 
@@ -358,6 +382,7 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 | Diet ranking | Done | `src/lib/nutrition/dietRanking.js`, `features/diet-recipes.feature` |
 | Camera flow, barcode, Open Food Facts, portion geometry | Done | `src/lib/camera/`, `features/camera.feature` |
 | OpenCV plate and food detection | Done, checked on synthetic photos | `src/lib/camera/opencv.js`, `scripts/verify-opencv.cjs` |
+| Your own foods | Done | `src/lib/nutrition/customFoods.js`, `src/components/{CustomFoodForm,MyFoods}.jsx`, `features/custom-foods.feature`, `scripts/smoke-custom-foods.cjs` |
 | Screens | Done | `src/pages/{Account,Plan,Diary,Progress,DietRecipes}Page.jsx`, `src/components/SnapMealModal.jsx` |
 | AI food classifier (phase E) | Not started | Food-101 is research-only; needs a licensed dataset |
 | Accuracy study on real meals | Not started | Needs 30–50 weighed home meals |
@@ -382,4 +407,5 @@ Built on `feat/diet-planner` on 2026-12-21, test-first with Gherkin scenarios in
 - 2026-12-20: created (draft)
 - 2026-12-20: approved; added accounts that save the diet plan, progress and permission preferences
 - 2026-12-21: built on `feat/diet-planner`; added implementation status and the differences from this design
+- 2026-12-21: added your own foods for the photo estimate and the diary
 - 2026-12-21: added password recovery with offline codes
