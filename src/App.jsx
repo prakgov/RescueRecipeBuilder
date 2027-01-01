@@ -123,7 +123,7 @@ export default function App() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Broken on purpose
+            Portfolio
           </a>
         </Container>
       </footer>
