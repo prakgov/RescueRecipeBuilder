@@ -61,6 +61,7 @@ docs/                      design docs, report, screenshots
 | `npm run lint` | ESLint |
 | `npm run build` | Static build in `dist/` |
 | `npm run preview` | Serve `dist/` at http://localhost:4173 |
+| `npm run smoke` | Browser smoke tests against `dist/` (build first) |
 | `node scripts/build-nutrition.mjs` | Rebuild `src/data/nutrition.json` from the USDA dataset |
 
 If tests run out of memory on a small machine, use `npx vitest run --maxWorkers=2`.
@@ -80,7 +81,14 @@ Scenario: A used code is replaced by a fresh one
 
 New features are built red → green: write the scenarios, watch them fail, then implement.
 
-**Browser smoke tests.** Playwright scripts walk the main flows in headless Chromium as Given/When/Then steps and save screenshots:
+**Browser smoke tests.** Playwright scripts walk the main flows in headless Chromium as Given/When/Then steps and save screenshots. CI runs all of them on every pull request:
+
+```bash
+npx playwright install chromium   # once
+npm run build && npm run smoke    # all of them; screenshots and logs in smoke-shots/
+```
+
+To run one:
 
 ```bash
 npm run build && npx vite preview --port 4173 &
