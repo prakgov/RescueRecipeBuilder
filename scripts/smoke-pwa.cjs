@@ -5,7 +5,7 @@
 //   npm run build && npx vite preview --port 4173 &
 //   BASE_URL=http://localhost:4173/ node scripts/smoke-pwa.cjs [screenshot dir]
 //
-// Needs Playwright with Chromium, and the internet for TheMealDB.
+// Needs Playwright with Chromium. TheMealDB is faked, so an outage there can't fail this.
 
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -15,6 +15,9 @@ const assert = require('assert');
 const BASE = process.env.BASE_URL || 'http://localhost:4173/';
 const shotDir = process.argv[2] || 'smoke-shots';
 const RECIPES = 'https://www.themealdb.com/api/json/v1/1/filter.php?i=rice';
+const PHOTO = 'https://www.themealdb.com/images/media/meals/fake.jpg';
+const MEALS = { meals: [{ idMeal: '1', strMeal: 'Fake rice', strMealThumb: PHOTO }] };
+const ICON = path.join(__dirname, '..', 'public', 'icons', 'icon-192.png');
 
 let step = 0;
 async function check(label, fn) {
@@ -30,6 +33,15 @@ async function check(label, fn) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
   const page = await context.newPage();
   page.on('pageerror', (e) => console.error('\n[page error]', e.message));
+  // On the context, because the service worker makes these requests, not the page.
+  let offline = false;
+  await context.route('https://www.themealdb.com/**', (route) => {
+    if (offline) return route.abort('internetdisconnected');
+    const headers = { 'access-control-allow-origin': '*' };
+    return route.request().url().includes('/images/')
+      ? route.fulfill({ path: ICON, headers })
+      : route.fulfill({ json: MEALS, headers });
+  });
   const home = () => page.locator('.feature-card').first().waitFor();
   const recipeCount = () => page.evaluate(async (url) => (await (await fetch(url)).json()).meals.length, RECIPES);
   const loadImage = (src) =>
@@ -83,6 +95,7 @@ async function check(label, fn) {
   });
 
   await check('When I go offline and reopen the app, Then it still opens', async () => {
+    offline = true;
     await context.setOffline(true);
     await page.goto('about:blank');
     await page.goto(BASE);

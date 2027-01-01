@@ -153,3 +153,6 @@ vite.config.ts.timestamp-*
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# Smoke test screenshots
+smoke-shots/
