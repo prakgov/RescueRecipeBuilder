@@ -23,7 +23,7 @@ Feature: Home page, guide book and feedback
       Then the guide has a section about "recovery codes"
       And the guide has a section about "privacy"
 
-  Rule: Feedback goes by email to a placeholder address for now
+  Rule: Feedback goes by email to the maker
 
     Scenario: A complete feedback message
       Given I choose the feedback type "Idea"
@@ -32,7 +32,7 @@ Feature: Home page, guide book and feedback
       And I leave "me@example.org" for a reply
       And I agree to include app details
       When I send the feedback
-      Then an email is drafted to the feedback address
+      Then an email is drafted to "prakirthgovardhanam@gmail.com"
       And its subject is "[FridgeSaver] Idea: Please add a shopping list for missing…"
       And its body includes "Please add a shopping list for missing ingredients"
       And its body includes "Rating: 4/5"

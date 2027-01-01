@@ -72,7 +72,7 @@ async function check(label, fn) {
     await page.getByText('Please write a message.').waitFor();
   });
 
-  await check('When I fill it in and submit, Then an email is drafted to the placeholder address', async () => {
+  await check('When I fill it in and submit, Then an email is drafted to the maker', async () => {
     await page.locator('label[for="fb-type-Bug"]').click();
     await page.locator('#fb-message').fill('The barcode scanner misses dark labels & glossy packets.');
     await page.getByRole('radio', { name: '4 out of 5' }).click();
@@ -80,7 +80,7 @@ async function check(label, fn) {
     await page.getByRole('button', { name: 'Write email' }).click();
     await page.locator('.feedback-draft').waitFor();
     const href = await page.locator('.feedback-mailto').getAttribute('href');
-    assert.ok(href.startsWith('mailto:feedback@example.com?subject='), href);
+    assert.ok(href.startsWith('mailto:prakirthgovardhanam@gmail.com?subject='), href);
     const body = decodeURIComponent(new URL(href).searchParams.get('body'));
     assert.match(body, /Type: Bug/);
     assert.match(body, /Rating: 4\/5/);
