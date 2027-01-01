@@ -115,6 +115,14 @@ export default function App() {
             rel="noopener noreferrer"
           >
             Source code
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://prakirth-govardhanam.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Portfolio
           </a>
         </Container>
       </footer>
