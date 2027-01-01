@@ -20,6 +20,7 @@ import { useAccount } from './context/AccountContext.jsx';
 import RecoveryCodesModal from './components/RecoveryCodesModal.jsx';
 import { MENU } from './content/menu.js';
 import ThemeSwitcher from './components/ThemeSwitcher.jsx';
+import UpdatePrompt from './components/UpdatePrompt.jsx';
 
 export default function App() {
   const [offline, setOffline] = useState(apiState.offline);
@@ -115,10 +116,19 @@ export default function App() {
             rel="noopener noreferrer"
           >
             Source code
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://prakirth-govardhanam.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Portfolio
           </a>
         </Container>
       </footer>
       <RecoveryCodesModal />
+      <UpdatePrompt />
       <Toaster position="bottom-center" />
     </div>
   );

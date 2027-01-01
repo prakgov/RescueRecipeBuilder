@@ -3,7 +3,7 @@ import { runFeature } from './support/gherkin.js';
 import { HOME_FEATURES } from '../src/content/features.js';
 import { GUIDE_SECTIONS } from '../src/content/guide.js';
 import { MENU, ROUTES } from '../src/content/menu.js';
-import { FEEDBACK_EMAIL, buildFeedbackEmail } from '../src/lib/feedback.js';
+import { buildFeedbackEmail } from '../src/lib/feedback.js';
 
 const menuRoutes = () => MENU.flatMap((m) => (m.items ? m.items : [m])).map((m) => m.to);
 
@@ -78,7 +78,7 @@ runFeature(
       },
     ],
 
-    ['an email is drafted to the feedback address', (w) => expect(w.email.href.startsWith(`mailto:${FEEDBACK_EMAIL}?`)).toBe(true)],
+    ['an email is drafted to {string}', (w, address) => expect(w.email.href.startsWith(`mailto:${address}?`)).toBe(true)],
     ['its subject is {string}', (w, subject) => expect(w.email.subject).toBe(subject)],
     ['its body includes {string}', (w, text) => expect(decodedBody(w)).toContain(text)],
     ['its body does not include {string}', (w, text) => expect(decodedBody(w)).not.toContain(text)],

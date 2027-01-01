@@ -126,7 +126,7 @@ Indexes: `(user_id, updated_at)` on `fridge_items` and `cook_log`, for "changes 
 
 | Phase | Files | Change |
 |---|---|---|
-| 1. PWA | `vite.config.js`, `package.json` | Add `vite-plugin-pwa`: manifest, Workbox precache, runtime caching (TheMealDB JSON: stale-while-revalidate; images: cache-first with expiry) |
+| 1. PWA | `vite.config.js`, `package.json` | Add `vite-plugin-pwa`: manifest, Workbox precache, runtime caching (TheMealDB JSON: network-first, because `mealdb.js` stamps each response as fresh for a day; images: cache-first with expiry) |
 | | `public/icons/*`, `index.html` | App icons (192, 512, maskable), `theme-color`, Apple touch icon |
 | | `src/components/UpdatePrompt.jsx`, `App.jsx` | "New version available" prompt; offline indicator |
 | 2. Backend | `api/` (`host.json`, `src/functions/sync.js`, `src/functions/import.js`, `src/db.js`, `src/auth.js`) | Azure Functions (Node) using `mssql` with a connection pool, parameterised queries, input validation, 40613 retry |

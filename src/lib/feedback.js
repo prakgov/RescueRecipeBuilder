@@ -1,8 +1,8 @@
 // Feedback by email. There's no backend, so the form drafts an email in the
-// user's mail app. The address is a placeholder until a real inbox exists.
+// user's mail app.
 
-/** Placeholder address (example.com is reserved for examples by RFC 2606). */
-export const FEEDBACK_EMAIL = 'feedback@example.com';
+/** Public by design: it ends up in the mailto: link, so it can't be a secret. */
+export const FEEDBACK_EMAIL = 'prakirthgovardhanam@gmail.com';
 export const FEEDBACK_TYPES = ['Bug', 'Idea', 'Question', 'Other'];
 export const MAX_MESSAGE = 2000;
 const SUBJECT_PREVIEW = 40;

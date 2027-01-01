@@ -2,7 +2,7 @@
 
 This document describes how FridgeSaver works **today** (the course prototype) and gives a short overview of the **planned** full-stack version (an installable PWA with cloud sync on Azure SQL). The full planned design is in [DESIGN.md](DESIGN.md).
 
-> The planned architecture is future work. It is not built yet and is not part of the course submission.
+> The planned architecture is future work. Only phase 1 (installable PWA) is built, and it is not part of the course submission.
 
 ## Contents
 
@@ -20,12 +20,12 @@ This document describes how FridgeSaver works **today** (the course prototype) a
 
 | | Current (prototype) | Planned (full stack) |
 |---|---|---|
-| App | React single-page app | Same app, installable as a PWA, opens offline |
+| App | React single-page app, installable as a PWA, opens offline | Same app |
 | Data | `localStorage` on one device | IndexedDB on each device, synced to Azure SQL |
 | Users | Anonymous, single device | Optional sign-in (GitHub or Microsoft), many devices |
 | Server | None (static files only) | Azure Functions API |
 | Hosting | GitHub Pages | Azure Static Web Apps (Free plan) |
-| Recipes | TheMealDB, called from the browser | Unchanged, cached by the service worker |
+| Recipes | TheMealDB, called from the browser, cached by the service worker | Unchanged |
 | Cost | $0 | $0 on free tiers (Azure SQL free offer + Static Web Apps Free) |
 
 ## Current architecture
@@ -41,6 +41,7 @@ FridgeSaver is a static React app. Everything runs in the browser: there is no s
 | Content | `src/content/menu.js`, `features.js`, `guide.js` | The menu (drives the navbar), home-page features and guide text as plain data, so tests can check every menu screen has a guide section |
 | Feedback | `src/lib/feedback.js` | Validates the form and builds a `mailto:` link; only whitelisted technical details, never account data |
 | Theme | `src/lib/theme.js`, `src/context/ThemeContext.jsx`, `src/components/ThemeSwitcher.jsx`, inline script in `index.html` | Light/dark/system choice saved as `fs-theme`, applied as `data-bs-theme` before first paint; chart colours per theme |
+| Installable app | `public/manifest.webmanifest`, `vite.config.js`, `src/components/UpdatePrompt.jsx` | Manifest and icons; generated service worker that caches the app, recipes and photos; asks before loading a new version |
 | Recipe modal | `src/components/RecipeModal.jsx`, `InstructionChecklist.jsx` | Used/missing ingredients, step checklist, "I cooked this" |
 | State | `src/context/FridgeContext.jsx` | Fridge items and cooking log, saved to `localStorage` |
 | TheMealDB client | `src/api/mealdb.js` | API calls, 24-hour response cache, offline sample fallback |
@@ -116,7 +117,7 @@ flowchart LR
 
 ## Planned architecture
 
-> Planned work, not yet built, and not part of the course submission. The full high-level design is in **[DESIGN.md](DESIGN.md)**.
+> Planned work (only phase 1 is built), and not part of the course submission. The full high-level design is in **[DESIGN.md](DESIGN.md)**.
 
 The plan turns FridgeSaver into an installable PWA that works offline and syncs a signed-in user's fridge and cooking log across devices, on free Azure tiers.
 
@@ -137,7 +138,7 @@ flowchart LR
 
 | Phase | Outcome |
 |---|---|
-| 1. PWA | Installable, works offline, still on GitHub Pages |
+| 1. PWA (built) | Installable, works offline, still on GitHub Pages |
 | 2. Backend | Static Web Apps + Functions + Azure SQL deployed |
 | 3. Sync | Sign in, data syncs across devices, offline edits queue |
 | 4. Hardening | Tests, docs, cost alerts |
@@ -152,3 +153,4 @@ See [DESIGN.md](DESIGN.md) for the components, sync sequence (including offline 
 - 2026-12-21: added the home page, guide book and feedback form; the navbar is now built from `src/content/menu.js`.
 - 2026-12-21: added light and dark colour themes.
 - 2026-12-21: added "keep me signed in" (remembered session in `localStorage`, device key in IndexedDB).
+- 2027-01-01: the app is now an installable PWA that opens offline (phase 1).
