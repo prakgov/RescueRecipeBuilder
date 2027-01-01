@@ -10,6 +10,7 @@ How each part of FridgeSaver works, screen by screen. For a short summary see th
 - [Home, guide book and feedback](#home-guide-book-and-feedback)
 - [Recipe builder](#recipe-builder)
   - [The matching algorithm](#the-matching-algorithm)
+- [Install and offline use](#install-and-offline-use)
 - [Diet planner](#diet-planner)
 - [Calorie counter](#calorie-counter)
 - [Accounts and password recovery](#accounts-and-password-recovery)
@@ -72,6 +73,13 @@ Edge cases:
 - Responses are cached in `localStorage` for 24 hours, because the shared test key may be rate-limited.
 - If TheMealDB can't be reached, the app uses a small **offline sample** ([`src/data/sampleMeals.js`](../src/data/sampleMeals.js)) and shows a banner.
 
+## Install and offline use
+
+- FridgeSaver can be **installed** from the browser and opens in its own window.
+- After the first visit it **opens offline**, including screens you have not visited yet. Recipes and photos you have already seen stay available for up to 30 days.
+- When a new version is ready, a message offers to **reload**; it never reloads by itself.
+- Barcode lookups and the photo estimate (OpenCV) still need a connection.
+
 ## Diet planner
 
 Requires an account with *Store my health data* turned on. Design and rationale: [DESIGN-DIET.md](DESIGN-DIET.md).
@@ -133,7 +141,6 @@ Requires an account with *Store my health data* turned on. Design and rationale:
 - TheMealDB has no serving counts, so recipes are assumed to serve 4.
 - Pale food on a white plate is hard to separate by colour; correct the grams if needed.
 - Accounts are per device; there's no sync yet (see the [roadmap](ROADMAP.md)).
-- The feedback address is a placeholder.
 
 ## Data sources
 

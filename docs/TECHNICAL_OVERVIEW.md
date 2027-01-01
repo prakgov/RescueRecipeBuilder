@@ -93,7 +93,7 @@ The build uses relative asset paths (`base: './'`) and `HashRouter`, so it works
 
 ## Current build and future plans
 
-The full-stack work is planned for after the course project; it is not yet built and is not part of the submission. The goal is an installable, offline-capable app that syncs a signed-in user's fridge and cooking log across devices on free cloud tiers.
+The full-stack work is planned for after the course project; only phase 1 (installable PWA) is built, and it is not part of the submission. The goal is an installable, offline-capable app that syncs a signed-in user's fridge and cooking log across devices on free cloud tiers.
 
 Green solid boxes exist today. Orange dashed boxes and dotted arrows are planned.
 
@@ -107,15 +107,16 @@ flowchart TB
     LIB["Pure logic<br/>matching, expiry, instructions"]
     API["api/mealdb.js<br/>24 h cache + offline fallback"]
     LS[("localStorage")]
+    SW["Service worker<br/>installable PWA, opens offline"]
     UI --> CTX & LIB & API
     CTX --> LS
     API --> LS
+    API -->|"filter, lookup, list"| SW
   end
 
-  API -->|"filter, lookup, list"| MDB["TheMealDB API"]
+  SW --> MDB["TheMealDB API"]
 
   subgraph PLANNED["Planned: not yet built"]
-    SW["Phase 1: service worker<br/>installable PWA"]
     IDB[("Phase 3: IndexedDB<br/>+ outbox of changes")]
     SWA["Phase 2: Azure Static Web Apps<br/>hosting + sign-in"]
     FN["Phase 2: Azure Functions API"]
@@ -126,18 +127,16 @@ flowchart TB
   end
 
   LS -.->|"replaced by"| IDB
-  API -.->|"recipes through"| SW
-  SW -.-> MDB
 
   classDef built fill:#e3f1e8,stroke:#198754,color:#1f2421
   classDef planned fill:#fdeee2,stroke:#b84f0b,color:#1f2421,stroke-dasharray:5 4
-  class UI,CTX,LIB,API,LS built
-  class SW,IDB,SWA,FN,SQL planned
+  class UI,CTX,LIB,API,LS,SW built
+  class IDB,SWA,FN,SQL planned
 ```
 
 | Phase | Planned features |
 |---|---|
-| **1. Installable PWA** | Manifest and icons; Workbox service worker so the app opens offline; cached recipes and images; update prompt; offline indicator. |
+| **1. Installable PWA** (built, except the offline indicator) | Manifest and icons; Workbox service worker so the app opens offline; cached recipes and images; update prompt; offline indicator. |
 | **2. Backend** | Azure Static Web Apps hosting; Azure Functions API using `mssql`; Azure SQL tables for users, fridge items and the cooking log; SQL migrations; CI with preview environments. |
 | **3. Sign-in and sync** | GitHub or Microsoft sign-in; IndexedDB with an outbox of pending changes; one `POST /api/sync` round trip (last write wins); first sign-in import; anonymous use stays local. |
 | **4. Hardening** | API and sync tests, including that every query is scoped to the signed-in user; retry with backoff during database wake-up; budget alert; setup guide. |

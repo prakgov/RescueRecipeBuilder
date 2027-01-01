@@ -1,6 +1,6 @@
 # FridgeSaver roadmap
 
-> **Planned work, not yet built.** These features come after the course project and are not part of the course submission.
+> **Phase 1 (installable PWA) is built, except a dedicated offline indicator; the rest is planned.** These features come after the course project and are not part of the course submission.
 
 FridgeSaver is planned to grow into a full-stack app: installable, usable offline, and able to sync a signed-in user's data across devices using Azure SQL on a free tier.
 
@@ -22,14 +22,13 @@ flowchart LR
 
 | Phase | Planned features |
 |---|---|
-| **1. Installable PWA** | Web app manifest and icons; service worker (Workbox via `vite-plugin-pwa`) so the app opens offline; cached TheMealDB responses and images; "new version available" prompt; offline indicator. Can stay on GitHub Pages. |
+| **1. Installable PWA** (built) | Web app manifest and icons; service worker (Workbox via `vite-plugin-pwa`) so the app opens offline; cached TheMealDB responses and images; "new version available" prompt; offline indicator. Can stay on GitHub Pages. |
 | **2. Backend** | Move hosting to Azure Static Web Apps (Free plan); Azure Functions API in `api/` using `mssql`; Azure SQL Database on the free offer with tables for users, fridge items and the cooking log; SQL migrations in `db/migrations/`; CI deploys the app and API with preview environments for pull requests. |
 | **3. Sign-in and sync** | Built-in sign-in (GitHub or Microsoft); local-first storage in IndexedDB with an outbox of pending changes; one `POST /api/sync` round trip to push and pull changes (last write wins per record); import existing local data on first sign-in; anonymous use keeps working locally. |
 | **4. Hardening** | API and sync unit tests (including that every query is scoped to the signed-in user); retry with backoff while the database wakes from auto-pause; budget alert and "pause when the free allowance is used up"; setup guide. |
 
 ## Smaller follow-ups
 
-- A real feedback inbox to replace the placeholder `feedback@example.com`.
 - Syncing the encrypted diet account across devices (it's on-device only today).
 - Calorie-counter patch: photo analysis in a Web Worker, a bank card for scale when no plate is found, and a backup barcode decoder. See [DESIGN-DIET.md → Planned calorie-counter patch](DESIGN-DIET.md#planned-calorie-counter-patch).
 

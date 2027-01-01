@@ -76,7 +76,6 @@ No API keys or environment variables are needed. The `dist/` folder can be hoste
 - Accounts are **per device**; there's no sync between devices yet.
 - TheMealDB has about 300 recipes, so some fridges get few matches. If it can't be reached, a small offline sample is shown.
 - Photo portions are estimates (shown with a range); pale food on a white plate is hard to measure, so check the grams.
-- The feedback address is a placeholder (`feedback@example.com`) until a real inbox is set up.
 - No CO₂ or money-saved claims are made: the app only counts ingredients you actually used.
 
 ## Documentation
@@ -87,7 +86,7 @@ No API keys or environment variables are needed. The `dist/` folder can be hoste
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Tech stack, project structure, testing (BDD and browser smoke tests), deployment, contributing |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the app is put together, with diagrams |
 | [docs/DESIGN-DIET.md](docs/DESIGN-DIET.md) | Design of the diet planner, calorie counter, accounts and password recovery |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Planned work: installable offline app, sign-in and sync |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Planned work: backend, sign-in and sync |
 | [docs/DESIGN.md](docs/DESIGN.md) | Full design for the planned full-stack version |
 | [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md), [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | Course project write-ups |
 
