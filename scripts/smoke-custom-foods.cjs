@@ -121,7 +121,8 @@ const text = (page, t, timeout = 15000) => page.getByText(t, { exact: false }).f
     const grams = Number(await page.locator('#snap-grams').inputValue());
     await page.getByRole('button', { name: 'Add to diary' }).click();
     await text(page, 'Added to your diary');
-    await page.waitForFunction((b) => !document.body.innerText.includes(`${b} / 2350 kcal`), before);
+    // \b, because "480 / 2350 kcal" also contains "0 / 2350 kcal"
+    await page.waitForFunction((b) => !new RegExp(`\\b${b} / 2350 kcal`).test(document.body.innerText), before);
     assert.strictEqual(await diaryKcal(), before + Math.round((grams * 160) / 100));
   });
 
